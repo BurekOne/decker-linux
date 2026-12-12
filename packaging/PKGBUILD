@@ -19,7 +19,7 @@ license=('GPL-3.0-or-later')
 depends=('sdl2' 'sdl2_ttf' 'sdl2_mixer' 'fontconfig' 'ttf-liberation' 'xdg-utils' 'gcc-libs' 'glibc')
 makedepends=('python')
 source=("decker-linux-$pkgver.tar.gz::https://github.com/BurekOne/decker-linux/releases/download/v$pkgver/decker-linux-$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('e7a3bec4c811e6da1483f1c576cee9b5af467d90472416597fb2ffa2462119ac')
 
 build() {
     cd "decker-linux-$pkgver"
