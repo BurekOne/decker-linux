@@ -1295,7 +1295,7 @@ static void RunScript() {
             return;
         }
         if (!strcmp(cmd, "text")) {
-            e.type = SDL_TEXTINPUT; snprintf(e.text.text, sizeof e.text.text, "%s", arg); SDL_PushEvent(&e);
+            e.type = SDL_TEXTINPUT; SDL_strlcpy(e.text.text, arg, sizeof e.text.text); HandleEvent(e);
             return;
         }
         if (!strcmp(cmd, "shot")) { shim::Present(); SDL_SaveBMP(g_desktop, arg); continue; }
