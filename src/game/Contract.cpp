@@ -388,7 +388,9 @@ void CContract::GetDescriptiveText(CString &szText)
 	}
 }
 
-void CContract::Generate()
+// palparepa change: bEasy makes the minimum-difficulty I/O contract with no
+// enhancers, 5 days and 20% more pay that every new character starts with.
+void CContract::Generate(BOOL bEasy)
 {
 	int i;
 	int nBaseDifficulty;
@@ -415,7 +417,7 @@ void CContract::Generate()
 
 	// Choose a system size around the target difficulty
 	// 10% -2, 20% -1, 40% 0, 20% +1, 10% +2
-	i = Random(10);
+	i = bEasy ? 9 : Random(10);
 	switch (i)
 	{
 	case 0:	// -2
@@ -476,7 +478,7 @@ void CContract::Generate()
 	//		Run Program - 5%				Steal Files: 5%
 	//
 	// Choose a mission type
-	i = Random(100);
+	i = bEasy ? (45 + Random(40)) : Random(100);	// easy: an I/O mission
 	if (i < 15)
 	{
 		// Steal files - 15%
@@ -580,6 +582,7 @@ void CContract::Generate()
 		}
 	}
 
+	if (!bEasy) {
 	// Check for mission enhancers
 	// Check for no alarms (20% chance, 40% for edit, 50% for backdoor, no chance for crash)
 	int nChance;
@@ -629,6 +632,7 @@ void CContract::Generate()
 			m_nDifficulty += (m_nNumTargets/2);
 		}
 	}
+	} // !bEasy
 
 	// FSO 7-24-01
 	// Generate the days allowed
@@ -640,7 +644,7 @@ void CContract::Generate()
 	else
 	{
 		// Others have 1 to 5 days
-		m_nDaysLeft = Random(5) + 1;
+		m_nDaysLeft = bEasy ? 5 : (Random(5) + 1);
 	}
 
 	// Generate the pay
@@ -653,6 +657,9 @@ void CContract::Generate()
 	// Modify by a random factor (+/- 1..15%), which represents client's cheapness/generosity
 	i = Random(31) - 15; // -15..15%
 	m_nPay += ((m_nPay * i)/100);
+
+	if (bEasy)
+		m_nPay = (m_nPay * 6)/5;
 }
 
 void CContract::GetTypeText(CString &szTypeText)

@@ -94,7 +94,7 @@ public:
 
 	// Member Fuctions
 	void GetDescriptiveText(CString &szText);
-	void Generate();
+	void Generate(BOOL bEasy = FALSE);	// LINUX: bEasy from palparepa
 	void GetTypeText(CString &szTypeText);
 	const char *GetTargetObjectText();
 	void Save(CArchive &ar);

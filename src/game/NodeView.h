@@ -79,6 +79,7 @@ public:
 	void DrawDecoy(CPoint &ptLoc);
 	void EraseGrid(CPoint &ptLoc);
 	void DrawDamage(CIce *pIce);
+	void DrawExplosion(CIce *pBomb);	// LINUX: palparepa change
 	void DrawQuery(CIce *pIce);
 	void DrawAlert(CIce *pIce);
 	void DrawBypass(CIce *pIce);

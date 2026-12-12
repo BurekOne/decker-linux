@@ -37,10 +37,14 @@ static char THIS_FILE[]=__FILE__;
 #define new DEBUG_NEW
 #endif
 
+extern CPoint g_ptDirCoord[4];
+
 // The character data
 extern CCharacter *g_pChar;
 
-IMPLEMENT_DYNCREATE(CMapView, CScrollView)
+IMPLEMENT_DYNCREATE(CMapView, CView)
+
+#define MAGENTA RGB(255,0,255)
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -48,35 +52,48 @@ IMPLEMENT_DYNCREATE(CMapView, CScrollView)
 
 CMapView::CMapView()
 {
-	m_bUseBig = FALSE;
+	m_nZoomMode = 0;
 	m_nGridSize = 16;
+	m_nSkew = 0;
+	m_ptOrigin = CPoint(0,0);
+	m_bDragging = FALSE;
+	m_bDragged = FALSE;
 	m_ilNodesLarge.Create(IDB_NODE_IL_32,32,0,BLACK);
 	m_ilNodesSmall.Create(IDB_NODE_IL_16,16,0,BLACK);
 	m_ilSpecialNodesLarge.Create(IDB_IL_SPECIAL_NODES_32,32,0,BLACK);
 	m_ilSpecialNodesSmall.Create(IDB_IL_SPECIAL_NODES_16,16,0,BLACK);
+	m_ilNodes3D.Create(IDB_NODE_IL_3D,32,0,MAGENTA);
+	m_ilSpecialNodes3D.Create(IDB_IL_SPECIAL_NODES_3D,32,0,MAGENTA);
+	m_ilExits3D.Create(IDB_MAP_EXITS_3D,32,0,MAGENTA);
 }
 
 CMapView::~CMapView()
 {
 }
 
-BEGIN_MESSAGE_MAP(CMapView,CScrollView )
+BEGIN_MESSAGE_MAP(CMapView, CView)
 	//{{AFX_MSG_MAP(CMapView)
-	ON_WM_PAINT()
 	ON_WM_CREATE()
+	ON_WM_LBUTTONDOWN()
+	ON_WM_MOUSEMOVE()
+	ON_WM_LBUTTONUP()
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 int CMapView::OnCreate(LPCREATESTRUCT lpCreateStruct) 
 {
-	if (CScrollView ::OnCreate(lpCreateStruct) == -1)
+	if (CView::OnCreate(lpCreateStruct) == -1)
 		return -1;
-
-	RedoSize();
 
 	ScrollToCurrentNode();
 
 	return 0;
+}
+
+// Top-left corner of a grid cell in client coordinates
+CPoint CMapView::CellPos(int x, int y)
+{
+	return CPoint(m_ptOrigin.x + x*m_nGridSize - y*m_nSkew, m_ptOrigin.y + y*m_nGridSize);
 }
 
 void CMapView::OnDraw(CDC* pDC) 
@@ -85,181 +102,149 @@ void CMapView::OnDraw(CDC* pDC)
 	CNode *pNode;
 	CImageList *pImageList;
 	CImageList *pSpecialImageList;
-	int iCenterOffset;
-	int x,y;
-	POINT ptPoint;
+	int iCenterOffset = m_nGridSize/2;
+	int nDir;
+	CRect rcClient;
 	CArea *pArea = g_pChar->m_pCurrentNode->m_pParentArea;
 
-	pDC->SetMapMode(MM_TEXT);
-	
-	// Black out the background
-	pDC->FillSolidRect(0,0,m_sizeTotal.cx-1,m_sizeTotal.cy-1,BLACK);
+	GetClientRect(&rcClient);
 
-	// Get the image list and size
-	if (m_bUseBig)
+	// Black out the background
+	pDC->FillSolidRect(&rcClient,BLACK);
+
+	switch (m_nZoomMode)
 	{
-		pImageList = &m_ilNodesLarge;
-		pSpecialImageList = &m_ilSpecialNodesLarge;
-	}
-	else
-	{
+	case 0:
 		pImageList = &m_ilNodesSmall;
 		pSpecialImageList = &m_ilSpecialNodesSmall;
+		break;
+	case 1:
+		pImageList = &m_ilNodesLarge;
+		pSpecialImageList = &m_ilSpecialNodesLarge;
+		break;
+	default:
+		pImageList = &m_ilNodes3D;
+		pSpecialImageList = &m_ilSpecialNodes3D;
+		break;
 	}
-	iCenterOffset = (m_nGridSize/2);
 
-	// Set all nodes to 'not processed'
-	pArea->ResetProcessedFlags();
-
-	// Go through and draw everything
-	p = pArea->m_olNodeList.GetHeadPosition();
-	while (p!=NULL)
+	// Draw row by row, so 3D sprites overlap properly
+	for (int nRow = 0; nRow < pArea->m_nSizeY; nRow++)
 	{
-		// Get the node
-		pNode = (CNode *)(pArea->m_olNodeList.GetNext(p));
-
-		// If the node has not been mapped, skip it
-		if (!pNode->m_bMapped) continue;
-
-		// Get the coordinates of the center
-		// Note that we add half of the view size because we
-		//  want this much of a border in order to be able
-		//  to center the map on the node.
-		ptPoint.x = (m_szBorderOffset.cx) + (pNode->m_ptLocation.x*m_nGridSize);
-		ptPoint.y = (m_szBorderOffset.cy) + (pNode->m_ptLocation.y*m_nGridSize);
-		x = ptPoint.x + iCenterOffset;
-		y = ptPoint.y + iCenterOffset;
-
-		// Process north line
-		if ((pNode->m_pAdjNode[0]!=NULL)&&(!pNode->m_bProcessed[0]))
+		// First the connections
+		p = pArea->m_olNodeList.GetHeadPosition();
+		while (p!=NULL)
 		{
-			// Mark both nodes as processed
-			pNode->m_bProcessed[0] = 1;
-			pNode->m_pAdjNode[0]->m_bProcessed[2] = 1;
+			pNode = (CNode *)(pArea->m_olNodeList.GetNext(p));
+			if (!pNode->m_bMapped) continue;
 
-			// We must go up a notch (North) to get the start point
-			int y2 = y - m_nGridSize;
+			for (nDir = 0; nDir < 4; nDir++)
+			{
+				if (pNode->m_pAdjNode[nDir]==NULL) continue;
 
-			// Draw the outer rectangle
-			pDC->FillSolidRect(x-2,y2,4,m_nGridSize,BLUE);
-
-			// Draw the inside rectangle
-			pDC->FillSolidRect(x-1,y2,2,m_nGridSize,DK_AQUA);
+				// Each node draws the half of the connection on its side
+				// (and the half in the neighbouring cell, which may be unmapped)
+				CPoint ptOther = pNode->m_ptLocation + g_ptDirCoord[nDir];
+				if (m_nZoomMode == 2)
+				{
+					if (pNode->m_ptLocation.y == nRow)
+					{
+						m_ilExits3D.Draw(pDC, nDir, CellPos(pNode->m_ptLocation.x, pNode->m_ptLocation.y), ILD_TRANSPARENT);
+					}
+					if (ptOther.y == nRow)
+					{
+						m_ilExits3D.Draw(pDC, OppDir(nDir), CellPos(ptOther.x, ptOther.y), ILD_TRANSPARENT);
+					}
+				}
+				else if (pNode->m_ptLocation.y == nRow)
+				{
+					CPoint pt = CellPos(pNode->m_ptLocation.x, pNode->m_ptLocation.y);
+					int x = pt.x + iCenterOffset;
+					int y = pt.y + iCenterOffset;
+					switch (nDir)
+					{
+					case 0: // North
+						pDC->FillSolidRect(x-2,y-m_nGridSize,4,m_nGridSize,BLUE);
+						pDC->FillSolidRect(x-1,y-m_nGridSize,2,m_nGridSize,DK_AQUA);
+						break;
+					case 1: // East
+						pDC->FillSolidRect(x,y-2,m_nGridSize,4,BLUE);
+						pDC->FillSolidRect(x,y-1,m_nGridSize,2,DK_AQUA);
+						break;
+					case 2: // South
+						pDC->FillSolidRect(x-2,y,4,m_nGridSize,BLUE);
+						pDC->FillSolidRect(x-1,y,2,m_nGridSize,DK_AQUA);
+						break;
+					case 3: // West
+						pDC->FillSolidRect(x-m_nGridSize,y-2,m_nGridSize,4,BLUE);
+						pDC->FillSolidRect(x-m_nGridSize,y-1,m_nGridSize,2,DK_AQUA);
+						break;
+					}
+				}
+			}
 		}
 
-		// Process east line
-		if ((pNode->m_pAdjNode[1]!=NULL)&&(!pNode->m_bProcessed[1]))
+		// Then the nodes of this row
+		p = pArea->m_olNodeList.GetHeadPosition();
+		while (p!=NULL)
 		{
-			// Mark both nodes as processed
-			pNode->m_bProcessed[1] = 1;
-			pNode->m_pAdjNode[1]->m_bProcessed[3] = 1;
+			pNode = (CNode *)(pArea->m_olNodeList.GetNext(p));
+			if (!pNode->m_bMapped || pNode->m_ptLocation.y != nRow) continue;
 
-			// Draw the outer rectangle
-			pDC->FillSolidRect(x,y-2,m_nGridSize,4,BLUE);
+			CPoint ptPoint = CellPos(pNode->m_ptLocation.x, pNode->m_ptLocation.y);
 
-			// Draw the inside rectangle
-			pDC->FillSolidRect(x,y-1,m_nGridSize,2,DK_AQUA);
-		}
+			if (pNode->m_nSpecialImage == -1) //FSO 6-20-01
+			{
+				pImageList->Draw(pDC, pNode->m_nType, ptPoint, m_nZoomMode == 2 ? ILD_TRANSPARENT : ILD_NORMAL);
+			}
+			else
+			{
+				pSpecialImageList->Draw(pDC, pNode->m_nSpecialImage, ptPoint, m_nZoomMode == 2 ? ILD_TRANSPARENT : ILD_NORMAL);
+			}
 
-		// Process south line
-		if ((pNode->m_pAdjNode[2]!=NULL)&&(!pNode->m_bProcessed[2]))
-		{
-			// Mark both nodes as processed
-			pNode->m_bProcessed[2] = 1;
-			pNode->m_pAdjNode[2]->m_bProcessed[0] = 1;
-
-			// Draw the outer rectangle
-			pDC->FillSolidRect(x-2,y,4,m_nGridSize,BLUE);
-
-			// Draw the inside rectangle
-			pDC->FillSolidRect(x-1,y,2,m_nGridSize,DK_AQUA);
-		}
-
-		// Process west line
-		if ((pNode->m_pAdjNode[3]!=NULL)&&(!pNode->m_bProcessed[3]))
-		{
-			// Mark both nodes as processed
-			pNode->m_bProcessed[3] = 1;
-			pNode->m_pAdjNode[3]->m_bProcessed[1] = 1;
-
-			// We must go left a notch (West) to get the start point
-			int x2 = x - m_nGridSize;
-
-			// Draw the outer rectangle
-			pDC->FillSolidRect(x2,y-2,m_nGridSize,4,BLUE);
-
-			// Draw the inside rectangle
-			pDC->FillSolidRect(x2,y-1,m_nGridSize,2,DK_AQUA);
-		}
-
-		// Now, draw the icon
-		if (pNode->m_nSpecialImage == -1) //FSO 6-20-01
-		{
-			// Normal node
-			pImageList->Draw(pDC, pNode->m_nType, ptPoint, ILD_NORMAL);
-		}
-		else
-		{
-			pSpecialImageList->Draw(pDC, pNode->m_nSpecialImage, ptPoint, ILD_NORMAL);
-		}
-
-		// Draw the cursor
-		if (pNode == g_pChar->m_pCurrentNode)
-		{
-			CPoint ptTmpPoint;
-
-			pDC->SelectStockObject(WHITE_PEN);
-
-			// Draw the vertical line
-			ptTmpPoint.x = x;
-			ptTmpPoint.y = y-3;
-			pDC->MoveTo(ptTmpPoint);
-
-			ptTmpPoint.y+=7;
-			pDC->LineTo(ptTmpPoint);
-
-			// Draw the horizontal line
-			ptTmpPoint.x = x-3;
-			ptTmpPoint.y = y;
-			pDC->MoveTo(ptTmpPoint);
-
-			ptTmpPoint.x+=7;
-			pDC->LineTo(ptTmpPoint);
-
+			// Draw the cursor
+			if (pNode == g_pChar->m_pCurrentNode)
+			{
+				if (m_nZoomMode == 2)
+				{
+					m_ilExits3D.Draw(pDC, 4, ptPoint, ILD_TRANSPARENT);
+				}
+				else
+				{
+					int x = ptPoint.x + iCenterOffset;
+					int y = ptPoint.y + iCenterOffset;
+					pDC->SelectStockObject(WHITE_PEN);
+					pDC->MoveTo(x, y-3);
+					pDC->LineTo(x, y+4);
+					pDC->MoveTo(x-3, y);
+					pDC->LineTo(x+4, y);
+				}
+			}
 		}
 	}
 }
 
 void CMapView::RedoSize()
 {
-	CArea *pArea = g_pChar->m_pCurrentNode->m_pParentArea;
+	// LINUX: the map has no scroll bars any more; nothing to size
+}
 
-	// Note that we add the view size to the total because we
-	//  want a border in order to be able
-	//  to center the map on the node.
-	m_sizeTotal.cx = (pArea->m_nSizeX * m_nGridSize) + MAP_SIZE_X;
-	m_sizeTotal.cy = (pArea->m_nSizeY * m_nGridSize) + MAP_SIZE_Y;
-	SetScrollSizes(MM_TEXT, m_sizeTotal);
+void CMapView::CenterOn(CNode *pNode)
+{
+	CRect rcClient;
+	GetClientRect(&rcClient);
 
-	// Recalculate the viewable window size
-	CSize szScroll;
-	GetScrollBarSizes(szScroll);
+	int x = pNode->m_ptLocation.x*m_nGridSize - pNode->m_ptLocation.y*m_nSkew + m_nGridSize/2;
+	int y = pNode->m_ptLocation.y*m_nGridSize + m_nGridSize/2;
 
-	m_szBorderOffset.cx = ((MAP_SIZE_X - GetSystemMetrics(SM_CXVSCROLL)) - m_nGridSize)/2;
-	m_szBorderOffset.cy = ((MAP_SIZE_Y - GetSystemMetrics(SM_CYHSCROLL)) - m_nGridSize)/2;
+	m_ptOrigin.x = rcClient.Width()/2 - x;
+	m_ptOrigin.y = rcClient.Height()/2 - y;
 }
 
 void CMapView::ScrollToCurrentNode()
 {
-	CNode *pNode = g_pChar->m_pCurrentNode;
-	CPoint ptPoint;
-
-	// Get the location of this node
-	ptPoint.x = (pNode->m_ptLocation.x*m_nGridSize);
-	ptPoint.y = (pNode->m_ptLocation.y*m_nGridSize);
-
-	// Try to center this on the screen
-	ScrollToPosition(ptPoint);
+	CenterOn(g_pChar->m_pCurrentNode);
+	Invalidate();
 }
 
 void CMapView::DoMove()
@@ -270,20 +255,58 @@ void CMapView::DoMove()
 
 void CMapView::DoZoom()
 {
-	// Toggle the zoom modes
-	if (m_bUseBig)
-	{
-		m_bUseBig = FALSE;
-		m_nGridSize = 16;
-	}
-	else
-	{
-		m_bUseBig = TRUE;
-		m_nGridSize = 32;
-	}
+	// Cycle small -> large -> 3D
+	m_nZoomMode = (m_nZoomMode + 1) % 3;
+	m_nGridSize = (m_nZoomMode == 0) ? 16 : 32;
+	m_nSkew = (m_nZoomMode == 2) ? 9 : 0;
 
-	// Resize the window
-	RedoSize();
 	ScrollToCurrentNode();
 	RedrawWindow();
+}
+
+void CMapView::OnLButtonDown(UINT nFlags, CPoint point)
+{
+	m_bDragging = TRUE;
+	m_bDragged = FALSE;
+	m_ptDrag = point;
+	SetCapture();
+}
+
+void CMapView::OnMouseMove(UINT nFlags, CPoint point)
+{
+	if (!m_bDragging) return;
+
+	CPoint ptDelta = point - m_ptDrag;
+	if (!m_bDragged && (abs(ptDelta.x) + abs(ptDelta.y) < 3)) return;
+
+	m_bDragged = TRUE;
+	m_ptOrigin += ptDelta;
+	m_ptDrag = point;
+	RedrawWindow();
+}
+
+void CMapView::OnLButtonUp(UINT nFlags, CPoint point)
+{
+	if (!m_bDragging) return;
+	m_bDragging = FALSE;
+	ReleaseCapture();
+
+	if (m_bDragged) return;
+
+	// A click on a node centers the map on it
+	CArea *pArea = g_pChar->m_pCurrentNode->m_pParentArea;
+	POSITION p = pArea->m_olNodeList.GetHeadPosition();
+	while (p!=NULL)
+	{
+		CNode *pNode = (CNode *)(pArea->m_olNodeList.GetNext(p));
+		if (!pNode->m_bMapped) continue;
+
+		CPoint pt = CellPos(pNode->m_ptLocation.x, pNode->m_ptLocation.y);
+		if (CRect(pt.x, pt.y, pt.x + m_nGridSize, pt.y + m_nGridSize).PtInRect(point))
+		{
+			CenterOn(pNode);
+			RedrawWindow();
+			return;
+		}
+	}
 }

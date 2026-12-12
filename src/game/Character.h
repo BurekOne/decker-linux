@@ -284,7 +284,7 @@ public:
 	void CreateNew(int nBonus = BONUS_NONE);
 	const char * GetLifestyleString();
 	void CalcCurrentLoad();
-	void GenerateContracts();
+	void GenerateContracts(BOOL bFirst = FALSE);	// LINUX: bFirst from palparepa
 	void ClearContracts();
 	void ClearCurrentContract();
 	void GenerateShopItems();

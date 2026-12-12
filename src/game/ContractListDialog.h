@@ -39,6 +39,8 @@ public:
 	//{{AFX_DATA(CContractListDialog)
 	enum { IDD = IDD_CONTRACT_LIST };
 	CButton	m_View;
+	CButton	m_Accept;
+	void AcceptContract(POSITION p);
 	CListCtrl	m_Contract_List;
 	//}}AFX_DATA
 
@@ -56,6 +58,7 @@ protected:
 	// Generated message map functions
 	//{{AFX_MSG(CContractListDialog)
 	afx_msg void OnVcView();
+	afx_msg void OnAccept();	// LINUX: palparepa change
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDblclkVcContractList(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnItemchangedVcContractList(NMHDR* pNMHDR, LRESULT* pResult);

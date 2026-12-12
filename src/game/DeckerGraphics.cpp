@@ -130,6 +130,9 @@ static const char *g_szGraphicsNames[GR_COUNT] =
 	"MATRIX_BIO_COVER",
 	"MATRIX_TRACE_COVER",
 	"MISC_CHARACTERS",
+	"MATRIX_STOP0",
+	"MATRIX_STOP1",
+	"MATRIX_STOP2",
 };
 
 // Customizable bitmap handles
@@ -172,6 +175,12 @@ BOOL LoadGraphics(const char *szDirectory)
 
 		// Load the bitmap
 		g_hBitmaps[nIndex] = (HBITMAP)LoadImage(NULL, szFileName, IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
+		if (g_hBitmaps[nIndex] == NULL)
+		{
+			// LINUX: graphics sets made for the original lack the newer images
+			szFileName.Format("%s\\DefaultGraphics\\%s.bmp", szDirectory, g_szGraphicsNames[nIndex]);
+			g_hBitmaps[nIndex] = (HBITMAP)LoadImage(NULL, szFileName, IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
+		}
 		if (g_hBitmaps[nIndex] == NULL)
 		{
 			szMessage.Format("Error: Could not load graphics file %s.", (LPCTSTR)szFileName);

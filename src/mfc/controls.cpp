@@ -1483,7 +1483,7 @@ BOOL CMenu::LoadMenu(UINT id) {
 BOOL CMenu::CreatePopupMenu() { DestroyMenu(); m_hMenu = new ShimMenu; return TRUE; }
 BOOL CMenu::AppendMenu(UINT flags, UINT_PTR id, LPCTSTR text) {
     if (!m_hMenu) m_hMenu = new ShimMenu;
-    m_hMenu->items.push_back({(flags & MF_SEPARATOR) ? "" : (text ? text : ""), (UINT)id});
+    m_hMenu->items.push_back({(flags & MF_SEPARATOR) ? "" : (text ? text : ""), (UINT)id, (flags & MF_GRAYED) != 0});
     return TRUE;
 }
 CMenu *CMenu::GetSubMenu(int) { return this; } // the game's only menu has one popup
@@ -1501,6 +1501,14 @@ public:
     int m_result = 0;
     bool m_done = false;
     int RowH() const { return shim_FontHeight(shim_GuiFont()) + 6; }
+    bool Usable(int i) const { return i >= 0 && i < (int)m_menu->items.size() && !m_menu->items[i].grayed; }
+    void Step(int d) {
+        int n = (int)m_menu->items.size();
+        for (int k = 1; k <= n; k++) {
+            int i = ((m_hot < 0 ? (d > 0 ? -1 : 0) : m_hot) + d * k + n * 2) % n;
+            if (Usable(i)) { m_hot = i; Invalidate(); return; }
+        }
+    }
     LRESULT DefWindowProc(UINT msg, WPARAM wp, LPARAM lp) override {
         CPoint p((short)LOWORD(lp), (short)HIWORD(lp));
         int idx = (p.x >= 0 && p.x < ShimClientRect().Width() && p.y >= 0) ? p.y / RowH() : -1;
@@ -1512,9 +1520,10 @@ public:
             Fill(m_surf, c, CLR_FACE);
             for (size_t i = 0; i < m_menu->items.size(); i++) {
                 CRect r(c.left, c.top + (int)i * RowH(), c.right, c.top + ((int)i + 1) * RowH());
-                bool hot = (int)i == m_hot;
+                bool hot = (int)i == m_hot && Usable((int)i);
                 if (hot) Fill(m_surf, r, CLR_SELBK);
-                Text(this, r, r.left + 16, r.top + 3, shim_StripPrefix(m_menu->items[i].text), hot ? CLR_SELTEXT : RGB(0, 0, 0));
+                Text(this, r, r.left + 16, r.top + 3, shim_StripPrefix(m_menu->items[i].text),
+                     hot ? CLR_SELTEXT : m_menu->items[i].grayed ? CLR_GRAYTEXT : RGB(0, 0, 0));
             }
             return 0;
         }
@@ -1523,7 +1532,7 @@ public:
             return 0;
         case WM_LBUTTONUP:
         case WM_RBUTTONUP:
-            if (idx >= 0) { m_result = m_menu->items[idx].id; m_done = true; }
+            if (Usable(idx)) { m_result = m_menu->items[idx].id; m_done = true; }
             return 0;
         case WM_LBUTTONDOWN:
         case WM_RBUTTONDOWN:
@@ -1531,6 +1540,10 @@ public:
             return 0;
         case WM_KEYDOWN:
             if (wp == VK_ESCAPE) m_done = true;
+            else if (wp == VK_UP) Step(-1);
+            else if (wp == VK_DOWN) Step(1);
+            else if (wp == VK_RETURN && Usable(m_hot)) { m_result = m_menu->items[m_hot].id; m_done = true; }
+            else if (wp >= '1' && wp <= '9' && Usable((int)(wp - '1'))) { m_result = m_menu->items[wp - '1'].id; m_done = true; }
             return 0;
         }
         return CWnd::DefWindowProc(msg, wp, lp);
@@ -1552,6 +1565,7 @@ BOOL CMenu::TrackPopupMenu(UINT flags, int x, int y, CWnd *wnd, LPCRECT) {
     m->ShimCreate(nullptr, CRect(x, y, x + w, y + h), WS_POPUP | WS_DLGFRAME | WS_VISIBLE, 0, 0, "");
     m->m_owner = wnd;
     CWnd *oldCap = ShimApp::Capture();
+    m->m_captureKeys = true; // arrows, Enter, Esc and 1-9
     ShimApp::SetCapture(m);
     shim::RequestPresent();
     while (!m->m_done && ShimApp::RunOnce(true)) {}

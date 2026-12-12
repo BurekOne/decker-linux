@@ -157,7 +157,12 @@
 // Miscellaneous graphics
 #define GR_MISC_CHARACTERS			103
 
-#define GR_COUNT					104
+// LINUX: palparepa's "stop program" button
+#define GR_MATRIX_STOP0				104
+#define GR_MATRIX_STOP1				105
+#define GR_MATRIX_STOP2				106
+
+#define GR_COUNT					107
 
 // Size of a character image
 #define CHAR_IMAGE_SIZE				24

@@ -262,12 +262,19 @@
 #define IDC_DECRYPT                     32777
 
 // LINUX: controls added for palparepa's changes
+#define IDB_NODE_IL_3D                  307
+#define IDB_IL_SPECIAL_NODES_3D         308
+#define IDB_MAP_EXITS_3D                309
+#define IDB_EXPLOSION                   310
 #define IDC_OPTIONS_HARD                1123
 #define IDC_OPTIONS_VIEWICE             1124
 #define IDC_OPTIONS_VOL_DOWN            1125
 #define IDC_OPTIONS_VOL_UP              1126
 #define IDC_OPTIONS_VOLUME              1127
 #define IDC_REST_WEEK                   1128
+#define IDC_ICE_ANALYSIS                1130
+#define IDC_STOP_PROGRAM                1131
+#define IDC_USE_NODE                    1132
 #define IDC_CONTRACT_LIST_ACCEPT        1129
 
 // Next default values for new objects

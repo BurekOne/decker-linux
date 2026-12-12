@@ -834,6 +834,26 @@ int CImageList::Add(CBitmap *bmp, COLORREF mask) {
     return first;
 }
 
+int CImageList::AddFlipped(int i, BOOL h, BOOL v) {
+    if (!m_surf || i < 0 || i >= m_count) return -1;
+    SDL_Surface *ns = SDL_CreateRGBSurfaceWithFormat(0, (m_count + 1) * m_cx, m_cy, 32, SDL_PIXELFORMAT_ARGB8888);
+    SDL_SetSurfaceBlendMode(ns, SDL_BLENDMODE_NONE);
+    SDL_SetSurfaceBlendMode(m_surf, SDL_BLENDMODE_NONE);
+    SDL_BlitSurface(m_surf, nullptr, ns, nullptr);
+    SDL_LockSurface(ns);
+    for (int y = 0; y < m_cy; y++) {
+        int sy = v ? m_cy - 1 - y : y;
+        Uint32 *src = (Uint32 *)((Uint8 *)ns->pixels + sy * ns->pitch) + i * m_cx;
+        Uint32 *dst = (Uint32 *)((Uint8 *)ns->pixels + y * ns->pitch) + m_count * m_cx;
+        for (int x = 0; x < m_cx; x++) dst[x] = src[h ? m_cx - 1 - x : x];
+    }
+    SDL_UnlockSurface(ns);
+    SDL_FreeSurface(m_surf);
+    m_surf = ns;
+    SDL_SetSurfaceBlendMode(m_surf, SDL_BLENDMODE_BLEND);
+    return m_count++;
+}
+
 int CImageList::Add(CBitmap *bmp, CBitmap *) { return Add(bmp, CLR_NONE); }
 
 BOOL CImageList::Draw(CDC *dc, int i, POINT pt, UINT style) {

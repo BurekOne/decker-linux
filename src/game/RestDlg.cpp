@@ -84,6 +84,7 @@ BEGIN_MESSAGE_MAP(CRestDlg, CDialog)
 	ON_BN_CLICKED(IDC_HOSP_HEAL, OnHospHeal)
 	ON_BN_CLICKED(IDC_HOSP_HEAL_ALL, OnHospHealAll)
 	ON_BN_CLICKED(IDC_REST_WAIT, OnWait)
+	ON_BN_CLICKED(IDC_REST_WEEK, OnWaitWeek)
 	ON_WM_HELPINFO()
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
@@ -185,6 +186,17 @@ void CRestDlg::OnHospHealAll()
 void CRestDlg::OnWait() 
 {
 	if (g_pChar->PassTime(1))
+	{
+		SendMessage(WM_CLOSE);
+		return;
+	}
+	RecalcAll();
+}
+
+// palparepa change: wait until the start of the next week
+void CRestDlg::OnWaitWeek()
+{
+	if (g_pChar->PassTime(7 - g_pChar->m_nDayOfWeek))
 	{
 		SendMessage(WM_CLOSE);
 		return;

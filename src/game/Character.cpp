@@ -254,7 +254,7 @@ void CCharacter::CreateNew(int nBonus)
 	}
 
 	// Generate initial contracts
-	GenerateContracts();
+	GenerateContracts(TRUE);
 
 	// Generate initial shop items
 	GenerateShopItems();
@@ -307,7 +307,7 @@ void CCharacter::CalcCurrentLoad()
 		m_nLoadStatus = LS_NORMAL;
 }
 
-void CCharacter::GenerateContracts()
+void CCharacter::GenerateContracts(BOOL bFirst)
 {
 	int nMax;
 	int nCount;
@@ -329,6 +329,14 @@ void CCharacter::GenerateContracts()
 	if (nCount + m_olContracts.GetCount() > nMax)
 	{
 		nCount = nMax - m_olContracts.GetCount();
+	}
+
+	// palparepa change: a new character always gets one easy contract
+	if (bFirst)
+	{
+		pContract = new CContract;
+		pContract->Generate(TRUE);
+		m_olContracts.AddTail(pContract);
 	}
 
 	while (nCount-- > 0)

@@ -43,6 +43,7 @@ public:
 	CString	m_name;
 	CString	m_notes;
 	CString	m_rating;
+	CString	m_analysis;
 	CString	m_status;
 	CString	m_type;
 	//}}AFX_DATA

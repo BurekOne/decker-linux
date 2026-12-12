@@ -120,8 +120,10 @@ BOOL CWnd::OnWndMsg(UINT msg, WPARAM wp, LPARAM lp, LRESULT *result) {
     return TRUE;
 }
 
-BOOL CWnd::OnCommand(WPARAM wp, LPARAM) {
+BOOL CWnd::OnCommand(WPARAM wp, LPARAM lp) {
     UINT id = LOWORD(wp), code = HIWORD(wp);
+    if (!lp && code == 1) code = 0; // like MFC: accelerators (code 1) are plain commands
+
     const AFX_MSGMAP_ENTRY *e = FindEntry(GetMessageMap(), WM_COMMAND, code, id, false);
     if (!e) return FALSE;
     MsgFn f;
@@ -1181,6 +1183,11 @@ static void CheckTooltip() {
 // Keyboard message: let PreTranslateMessage see it (focus up to the top-level), then dispatch.
 static void DispatchKey(UINT msg, WPARAM vk) {
     HideTip();
+    CWnd *cap = ShimApp::Capture();
+    if (cap && cap->m_hWnd && cap->m_captureKeys) {
+        cap->SendMessage(msg, vk, 0);
+        return;
+    }
     CWnd *active = ShimApp::Active();
     if (!active) return;
     CWnd *target = (g_focus && g_focus->m_hWnd && g_focus->GetTopLevelParent() == active) ? g_focus : active;
@@ -1381,6 +1388,10 @@ HWND GetActiveWindow() { return ShimApp::Active(); }
 HWND GetParent(HWND h) { return h ? h->GetParent() : nullptr; }
 BOOL IsWindowEnabled(HWND h) { return h && h->IsWindowEnabled(); }
 BOOL IsIconic(HWND) { return FALSE; }
+BOOL ReleaseCapture() {
+    ShimApp::SetCapture(nullptr);
+    return TRUE;
+}
 int GetDlgCtrlID(HWND h) { return h ? h->GetDlgCtrlID() : 0; }
 BOOL GetCursorPos(LPPOINT p) {
     int x, y;

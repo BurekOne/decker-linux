@@ -116,6 +116,8 @@ protected:
 	afx_msg void OnSetDefProgram();
 	afx_msg void OnLoadProgram();
 	afx_msg void OnUnloadProgram();
+	afx_msg void OnStopProgram();	// LINUX: palparepa change
+	afx_msg void OnUseNode();		// LINUX: palparepa change
 	afx_msg void OnGetFile();
 	afx_msg void OnEditFile();
 	afx_msg void OnEraseFile();

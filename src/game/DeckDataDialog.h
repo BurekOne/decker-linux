@@ -81,6 +81,7 @@ public:
 	//{{AFX_VIRTUAL(CDeckDataDialog)
 	protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual BOOL PreTranslateMessage(MSG* pMsg);	// LINUX: Ctrl+Up/Down (palparepa)
 	//}}AFX_VIRTUAL
 
 // Implementation

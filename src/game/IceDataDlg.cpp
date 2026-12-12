@@ -60,6 +60,7 @@ void CIceDataDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_ICE_NAME, m_name);
 	DDX_Text(pDX, IDC_ICE_NOTES, m_notes);
 	DDX_Text(pDX, IDC_ICE_RATING, m_rating);
+	DDX_Text(pDX, IDC_ICE_ANALYSIS, m_analysis);
 	DDX_Text(pDX, IDC_ICE_STATUS, m_status);
 	DDX_Text(pDX, IDC_ICE_TYPE, m_type);
 	//}}AFX_DATA_MAP
@@ -98,6 +99,12 @@ BOOL CIceDataDlg::OnInitDialog()
 	{
 		m_rating = "?";
 	}
+
+	// palparepa change: show how far the analysis got
+	if (pIce->m_nAnalyzed)
+		m_analysis.Format("%d%% complete", pIce->m_nAnalyzed*20);
+	else
+		m_analysis = "None";
 
 	// Get status
 	m_status.Format("%d%% damaged", (MAX_HEALTH - pIce->m_nHealth) * HEALTH_INCREMENT);

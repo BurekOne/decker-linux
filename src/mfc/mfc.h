@@ -528,6 +528,7 @@ public:
     BOOL Create(int cx, int cy, UINT flags, int initial, int grow);
     int Add(CBitmap *bmp, COLORREF mask);
     int Add(CBitmap *bmp, CBitmap *mask);
+    int AddFlipped(int i, BOOL h, BOOL v); // shim extension: mirrored copy of image i
     int GetImageCount() const { return m_count; }
     BOOL Draw(CDC *dc, int i, POINT pt, UINT style);
     BOOL DrawIndirect(IMAGELISTDRAWPARAMS *p);
@@ -549,7 +550,7 @@ private:
 
 // ======================================================================= menus
 struct ShimMenu {
-    struct Item { CString text; UINT id; };
+    struct Item { CString text; UINT id; bool grayed = false; };
     std::vector<Item> items;
 };
 class CMenu : public CObject {
@@ -806,6 +807,7 @@ public:
     bool m_inDtor = false;              // being destroyed by ~CWnd: skip PostNcDestroy
     bool m_autoDelete = false;          // created by the shim (dialog template): delete on destroy
     bool m_noActivate = false;          // popups (drop-down lists, menus) never become active
+    bool m_captureKeys = false; // while it has the capture, keys go straight to it (popup menus)
     CWnd *m_lastFocus = nullptr;        // top-levels: focus to restore on activation
     CDC *m_clientDC = nullptr;          // returned by GetDC()
     // scroll bars (shim drawn)
@@ -1179,6 +1181,7 @@ HWND GetActiveWindow();
 HWND GetParent(HWND h);
 BOOL IsWindowEnabled(HWND h);
 BOOL IsIconic(HWND h);
+BOOL ReleaseCapture();
 int GetDlgCtrlID(HWND h);
 HBITMAP LoadBitmap(HINSTANCE, LPCTSTR id);
 template <class A, class B> inline std::common_type_t<A, B> min(A a, B b) { return a < b ? a : b; }

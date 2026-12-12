@@ -512,6 +512,7 @@ void CDeckDataDialog::UpdateControls()
 			if ((pProgram->m_nClass == PROGRAM_ATTACK) ||
 				(pProgram->m_nClass == PROGRAM_ATTACK_A) ||
 				(pProgram->m_nClass == PROGRAM_ATTACK_P) ||
+				(pProgram->m_nClass == PROGRAM_VIRUS) ||	// palparepa change
 				(pProgram->m_nClass == PROGRAM_SHIELD) ||
 				(pProgram->m_nClass == PROGRAM_ARMOR) ||
 				(pProgram->m_nClass == PROGRAM_HIDE) ||
@@ -540,6 +541,25 @@ void CDeckDataDialog::OnItemchangedDeckSoftware(NMHDR* pNMHDR, LRESULT* pResult)
 	UpdateControls();
 
 	*pResult = 0;
+}
+
+// palparepa change: Ctrl+Up / Ctrl+Down move the selected program
+BOOL CDeckDataDialog::PreTranslateMessage(MSG* pMsg)
+{
+	if ((pMsg->message == WM_KEYDOWN) && (GetKeyState(VK_CONTROL) < 0))
+	{
+		if (pMsg->wParam == VK_UP)
+		{
+			if (m_Up.IsWindowEnabled()) OnDeckUp();
+			return TRUE;
+		}
+		if (pMsg->wParam == VK_DOWN)
+		{
+			if (m_Down.IsWindowEnabled()) OnDeckDown();
+			return TRUE;
+		}
+	}
+	return CDialog::PreTranslateMessage(pMsg);
 }
 
 void CDeckDataDialog::OnDeckUp() 
@@ -615,7 +635,8 @@ void CDeckDataDialog::OnDeckDefault()
 	// Get pointer to the default value according to type
 	if ((pProgram->m_nClass == PROGRAM_ATTACK) ||
 		(pProgram->m_nClass == PROGRAM_ATTACK_A) ||
-		(pProgram->m_nClass == PROGRAM_ATTACK_P))
+		(pProgram->m_nClass == PROGRAM_ATTACK_P) ||
+		(pProgram->m_nClass == PROGRAM_VIRUS))	// palparepa change
 	{
 		ppDefProgram = &(g_pChar->m_pDefAttackProgram);
 	}

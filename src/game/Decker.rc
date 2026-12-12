@@ -251,8 +251,9 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Available Contracts"
 FONT 8, "MS Sans Serif", 0, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "View",IDC_VC_VIEW,105,122,50,14
-    PUSHBUTTON      "Close",IDCANCEL,167,122,50,14
+    DEFPUSHBUTTON   "View",IDC_VC_VIEW,75,122,50,14
+    PUSHBUTTON      "Accept",IDC_CONTRACT_LIST_ACCEPT,137,122,50,14
+    PUSHBUTTON      "Close",IDCANCEL,199,122,50,14
     CONTROL         "List1",IDC_VC_CONTRACT_LIST,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | 
                     WS_BORDER | WS_TABSTOP,7,7,310,109,WS_EX_CLIENTEDGE
@@ -334,8 +335,10 @@ BEGIN
     LTEXT           "?",IDC_ICE_TYPE,37,42,174,8,SS_NOPREFIX
     LTEXT           "?",IDC_ICE_RATING,37,57,174,8,SS_NOPREFIX
     LTEXT           "?",IDC_ICE_STATUS,37,71,174,8,SS_NOPREFIX
-    LTEXT           "Notes:",IDC_STATIC,7,84,22,8
-    LTEXT           "?",IDC_ICE_NOTES,37,84,174,34,SS_NOPREFIX
+    LTEXT           "Analysis:",IDC_STATIC,7,84,30,8
+    LTEXT           "?",IDC_ICE_ANALYSIS,37,84,174,8,SS_NOPREFIX
+    LTEXT           "Notes:",IDC_STATIC,7,98,22,8
+    LTEXT           "?",IDC_ICE_NOTES,37,98,174,48,SS_NOPREFIX
     CONTROL         "Pic",IDC_ICE_PIC,"Button",BS_OWNERDRAW | WS_DISABLED,7,
                     7,16,16
 END
@@ -401,6 +404,7 @@ BEGIN
     LTEXT           "Cost:",IDC_STATIC,109,72,17,8
     LTEXT           "Cost:",IDC_STATIC,109,110,17,8
     PUSHBUTTON      "Wait 1 Day",IDC_REST_WAIT,14,138,50,14
+    PUSHBUTTON      "Wait Week",IDC_REST_WEEK,14,156,50,14
     GROUPBOX        "Rest Without Healing",IDC_STATIC,7,127,189,55
 END
 
@@ -765,6 +769,11 @@ IDB_UP                  BITMAP  DISCARDABLE     "res\\up.bmp"
 IDB_DOWN                BITMAP  DISCARDABLE     "res\\down.bmp"
 IDB_IL_SPECIAL_NODES_16 BITMAP  DISCARDABLE     "res\\il_special_nodes_16.bmp"
 IDB_IL_SPECIAL_NODES_32 BITMAP  DISCARDABLE     "res\\il_special_nodes_32.bmp"
+// LINUX: sprites from palparepa's remake (tools/make_palparepa_sprites.py)
+IDB_NODE_IL_3D          BITMAP  DISCARDABLE     "res\\node_il_3d.bmp"
+IDB_IL_SPECIAL_NODES_3D BITMAP  DISCARDABLE     "res\\il_special_nodes_3d.bmp"
+IDB_MAP_EXITS_3D        BITMAP  DISCARDABLE     "res\\map_exits_3d.bmp"
+IDB_EXPLOSION           BITMAP  DISCARDABLE     "res\\explosion.bmp"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -836,6 +845,7 @@ BEGIN
     "R",            IDC_RELOCATE,           VIRTKEY, NOINVERT
     "S",            IDC_SCAN,               VIRTKEY, NOINVERT
     "S",            IDC_QUICK_SAVE_KEY,     VIRTKEY, CONTROL, NOINVERT
+    "U",            IDC_USE_NODE,           VIRTKEY, NOINVERT
     "V",            IDC_VIEW_ICE,           VIRTKEY, NOINVERT
     VK_DOWN,        IDC_MATRIX_S,           VIRTKEY, NOINVERT
     VK_LEFT,        IDC_MATRIX_W,           VIRTKEY, NOINVERT
@@ -890,6 +900,7 @@ BEGIN
     IDC_SET_DEF_PROGRAM     "Set the default attack program"
     IDC_LOAD_PROGRAM        "Load a program"
     IDC_UNLOAD_PROGRAM      "Unload a program"
+    IDC_STOP_PROGRAM        "Stop the selected program"
     IDC_GET_FILE            "Get a file"
     IDC_EDIT_FILE           "Edit a file"
     IDC_ERASE_FILE          "Erase a file"

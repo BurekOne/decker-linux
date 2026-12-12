@@ -131,8 +131,9 @@ static const RcControl ctl_IDD_DECK_DATA[] = {
     {"Static", "?", 0, IDC_DECK_LOAD_AVERAGE, 199, 231, 84, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
 };
 static const RcControl ctl_IDD_CONTRACT_LIST[] = {
-    {"Button", "View", 0, IDC_VC_VIEW, 105, 122, 50, 14, (WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP), (0)},
-    {"Button", "Close", 0, IDCANCEL, 167, 122, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "View", 0, IDC_VC_VIEW, 75, 122, 50, 14, (WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "Accept", 0, IDC_CONTRACT_LIST_ACCEPT, 137, 122, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "Close", 0, IDCANCEL, 199, 122, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"SysListView32", "List1", 0, IDC_VC_CONTRACT_LIST, 7, 7, 310, 109, (WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP), (WS_EX_CLIENTEDGE)},
 };
 static const RcControl ctl_IDD_CONTRACT_DATA[] = {
@@ -187,8 +188,10 @@ static const RcControl ctl_IDD_ICE_DATA[] = {
     {"Static", "?", 0, IDC_ICE_TYPE, 37, 42, 174, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX), (0)},
     {"Static", "?", 0, IDC_ICE_RATING, 37, 57, 174, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX), (0)},
     {"Static", "?", 0, IDC_ICE_STATUS, 37, 71, 174, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX), (0)},
-    {"Static", "Notes:", 0, IDC_STATIC, 7, 84, 22, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
-    {"Static", "?", 0, IDC_ICE_NOTES, 37, 84, 174, 34, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX), (0)},
+    {"Static", "Analysis:", 0, IDC_STATIC, 7, 84, 30, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
+    {"Static", "?", 0, IDC_ICE_ANALYSIS, 37, 84, 174, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX), (0)},
+    {"Static", "Notes:", 0, IDC_STATIC, 7, 98, 22, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
+    {"Static", "?", 0, IDC_ICE_NOTES, 37, 98, 174, 48, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX), (0)},
     {"Button", "Pic", 0, IDC_ICE_PIC, 7, 7, 16, 16, (WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_DISABLED), (0)},
 };
 static const RcControl ctl_IDD_MISSION_RESULTS[] = {
@@ -242,6 +245,7 @@ static const RcControl ctl_IDD_REST[] = {
     {"Static", "Cost:", 0, IDC_STATIC, 109, 72, 17, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
     {"Static", "Cost:", 0, IDC_STATIC, 109, 110, 17, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
     {"Button", "Wait 1 Day", 0, IDC_REST_WAIT, 14, 138, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "Wait Week", 0, IDC_REST_WEEK, 14, 156, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "Rest Without Healing", 0, IDC_STATIC, 7, 127, 189, 55, (WS_CHILD | WS_VISIBLE | BS_GROUPBOX), (0)},
 };
 static const RcControl ctl_IDD_NEW_PROJECT_DLG[] = {
@@ -331,13 +335,13 @@ const RcDialog g_rcDialogs[] = {
     {IDD_OPTIONS, 0, 0, 122, 162, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Options", 8, "MS Sans Serif", ctl_IDD_OPTIONS, 15},
     {IDD_CHAR_DATA, 0, 0, 294, 181, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Character Information", 8, "MS Sans Serif", ctl_IDD_CHAR_DATA, 43},
     {IDD_DECK_DATA, 0, 0, 379, 279, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Cyberdeck Configuration", 8, "MS Sans Serif", ctl_IDD_DECK_DATA, 35},
-    {IDD_CONTRACT_LIST, 0, 0, 324, 143, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Available Contracts", 8, "MS Sans Serif", ctl_IDD_CONTRACT_LIST, 3},
+    {IDD_CONTRACT_LIST, 0, 0, 324, 143, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Available Contracts", 8, "MS Sans Serif", ctl_IDD_CONTRACT_LIST, 4},
     {IDD_CONTRACT_DATA, 0, 0, 272, 258, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Contract Information", 8, "MS Sans Serif", ctl_IDD_CONTRACT_DATA, 16},
     {IDD_SHOP, 0, 0, 248, 197, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Shopping", 8, "MS Sans Serif", ctl_IDD_SHOP, 7},
     {IDD_TRANSFER, 0, 0, 366, 215, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Select Item to Transfer", 8, "MS Sans Serif", ctl_IDD_TRANSFER, 13},
-    {IDD_ICE_DATA, 0, 0, 218, 175, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "ICE Data", 8, "MS Sans Serif", ctl_IDD_ICE_DATA, 12},
+    {IDD_ICE_DATA, 0, 0, 218, 175, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "ICE Data", 8, "MS Sans Serif", ctl_IDD_ICE_DATA, 14},
     {IDD_MISSION_RESULTS, 0, 0, 301, 188, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Mission Results", 8, "MS Sans Serif", ctl_IDD_MISSION_RESULTS, 18},
-    {IDD_REST, 0, 0, 203, 207, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Rest & Recuperate", 8, "MS Sans Serif", ctl_IDD_REST, 31},
+    {IDD_REST, 0, 0, 203, 207, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Rest & Recuperate", 8, "MS Sans Serif", ctl_IDD_REST, 32},
     {IDD_NEW_PROJECT_DLG, 0, 0, 155, 143, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "New Project", 8, "MS Sans Serif", ctl_IDD_NEW_PROJECT_DLG, 14},
     {IDD_PROJECT, 0, 0, 286, 262, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Project Management", 8, "MS Sans Serif", ctl_IDD_PROJECT, 21},
     {IDD_ENTRY, 0, 0, 186, 50, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Enter a name:", 8, "MS Sans Serif", ctl_IDD_ENTRY, 3},
@@ -370,6 +374,10 @@ const RcFile g_rcBitmaps[] = {
     {IDB_DOWN, "down.bmp"},
     {IDB_IL_SPECIAL_NODES_16, "il_special_nodes_16.bmp"},
     {IDB_IL_SPECIAL_NODES_32, "il_special_nodes_32.bmp"},
+    {IDB_NODE_IL_3D, "node_il_3d.bmp"},
+    {IDB_IL_SPECIAL_NODES_3D, "il_special_nodes_3d.bmp"},
+    {IDB_MAP_EXITS_3D, "map_exits_3d.bmp"},
+    {IDB_EXPLOSION, "explosion.bmp"},
     {0, nullptr}
 };
 
@@ -390,6 +398,7 @@ const RcAccel g_rcAccels[] = {
     {IDR_MATRIX_ACC, 'R', IDC_RELOCATE, 0},
     {IDR_MATRIX_ACC, 'S', IDC_SCAN, 0},
     {IDR_MATRIX_ACC, 'S', IDC_QUICK_SAVE_KEY, FACC_CONTROL},
+    {IDR_MATRIX_ACC, 'U', IDC_USE_NODE, 0},
     {IDR_MATRIX_ACC, 'V', IDC_VIEW_ICE, 0},
     {IDR_MATRIX_ACC, VK_DOWN, IDC_MATRIX_S, 0},
     {IDR_MATRIX_ACC, VK_LEFT, IDC_MATRIX_W, 0},
@@ -430,6 +439,7 @@ const RcString g_rcStrings[] = {
     {IDC_SET_DEF_PROGRAM, "Set the default attack program"},
     {IDC_LOAD_PROGRAM, "Load a program"},
     {IDC_UNLOAD_PROGRAM, "Unload a program"},
+    {IDC_STOP_PROGRAM, "Stop the selected program"},
     {IDC_GET_FILE, "Get a file"},
     {IDC_EDIT_FILE, "Edit a file"},
     {IDC_ERASE_FILE, "Erase a file"},

@@ -41,6 +41,7 @@
 #include "FileAccessDlg.h"
 #include "Contract.h"
 #include "IceDataDlg.h"
+#include "Settings.h"
 #include "MissionResultsDlg.h"
 #include "HealthBar.h"
 #include "Source.h"
@@ -161,7 +162,7 @@ extern CCharacter *g_pChar;
 #define BUTTON_SET_DEF_PROGRAM	15
 #define BUTTON_LOAD_PROGRAM		16
 #define BUTTON_UNLOAD_PROGRAM	17
-//#define BUTTON_UNUSED			18
+#define BUTTON_STOP_PROGRAM		18	// palparepa change
 //#define BUTTON_UNUSED			19
 
 #define BUTTON_GET_FILE			20
@@ -186,8 +187,8 @@ static const int g_iButtonCoord[MATRIX_BUTTON_COUNT][2] = {
 	{439,274},	{466,274},	{493,274},				// Char, Deck, Contract
 	{466,328},	{493,328},							// Disconnect, options
 	// Program buttons (6)
-	{10,446},	{37,446},	{64,446},	{91,446},	// Run, Default, Load, Unload
-	{118,446},	{145,446},							// Unused
+	{10,446},	{37,446},	{64,446},	{118,446},	// Run, Default, Load, Unload
+	{91,446},	{145,446},							// Stop (palparepa), Unused
 
 	// Node access buttons (11) These are on top of one another. Four slots.
 	{439,301},	{466,301},	{493,301},				// Get, Edit, Erase (DS)
@@ -223,7 +224,7 @@ static const int g_iButtonBitmapID[MATRIX_BUTTON_COUNT][3] = {
 	{GR_MATRIX_SET_DEF0,GR_MATRIX_SET_DEF1,GR_MATRIX_SET_DEF2},
 	{GR_MATRIX_LOAD0,GR_MATRIX_LOAD1,GR_MATRIX_LOAD2},
 	{GR_MATRIX_UNLOAD0,GR_MATRIX_UNLOAD1,GR_MATRIX_UNLOAD2},
-	{0,0,0},
+	{GR_MATRIX_STOP0,GR_MATRIX_STOP1,GR_MATRIX_STOP2},
 	{0,0,0},
 	// Node access buttons (11)
 	{GR_MATRIX_GETFILE0,GR_MATRIX_GETFILE1,GR_MATRIX_GETFILE2},
@@ -261,7 +262,7 @@ static const int g_iButtonID[MATRIX_BUTTON_COUNT] = {
 	IDC_SET_DEF_PROGRAM,
 	IDC_LOAD_PROGRAM,
 	IDC_UNLOAD_PROGRAM,
-	0,
+	IDC_STOP_PROGRAM,
 	0,
 	// Node access buttons (9)
 	IDC_GET_FILE,
@@ -373,6 +374,8 @@ BEGIN_MESSAGE_MAP(CMatrixView,CWnd )
 	ON_BN_CLICKED(IDC_SET_DEF_PROGRAM, OnSetDefProgram)
 	ON_BN_CLICKED(IDC_LOAD_PROGRAM, OnLoadProgram)
 	ON_BN_CLICKED(IDC_UNLOAD_PROGRAM, OnUnloadProgram)
+	ON_BN_CLICKED(IDC_STOP_PROGRAM, OnStopProgram)
+	ON_COMMAND(IDC_USE_NODE, OnUseNode)
 	ON_BN_CLICKED(IDC_GET_FILE, OnGetFile)
 	ON_BN_CLICKED(IDC_EDIT_FILE, OnEditFile)
 	ON_BN_CLICKED(IDC_ERASE_FILE, OnEraseFile)
@@ -542,7 +545,7 @@ int CMatrixView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	// Create the map view window
 	m_MapView.CreateEx(0,AfxRegisterWndClass(CS_HREDRAW|CS_VREDRAW|CS_DBLCLKS),
-		NULL,WS_VISIBLE|WS_CHILD|WS_HSCROLL|WS_VSCROLL,MAP_X,MAP_Y,MAP_SIZE_X,MAP_SIZE_Y,m_hWnd,(HMENU)IDC_MAP_VIEW);
+		NULL,WS_VISIBLE|WS_CHILD,MAP_X,MAP_Y,MAP_SIZE_X,MAP_SIZE_Y,m_hWnd,(HMENU)IDC_MAP_VIEW); // LINUX: no scroll bars (palparepa)
 	m_MapView.ShowWindow(SW_SHOW);
 	m_MapView.UpdateWindow();
 
@@ -865,11 +868,11 @@ void CMatrixView::UpdateControls()
 			bQueried = TRUE;
 		}
 
-		if (pIce->m_nType == ICE_GATEWAY)
+		if ((pIce->m_nType == ICE_GATEWAY) && (pIce->m_pHomeNode == pIce->m_pCurrentNode)) // palparepa change
 		{
 			bIceGuarding[pIce->m_nSubType] = TRUE;
 		}
-		else if (pIce->m_nType == ICE_GUARDIAN)
+		else if ((pIce->m_nType == ICE_GUARDIAN) && (pIce->m_pHomeNode == pIce->m_pCurrentNode)) // palparepa change
 		{
 			bGuardianIce = TRUE;
 		}
@@ -900,8 +903,10 @@ void CMatrixView::UpdateControls()
 
 	// Use default program buttons
 
-	m_bmbButton[BUTTON_ATTACK].EnableWindow((g_pChar->m_pTargettedIce!=NULL) &&
-											(g_pChar->m_pDefAttackProgram!=NULL));
+	// palparepa change: an area attack needs no target
+	m_bmbButton[BUTTON_ATTACK].EnableWindow((g_pChar->m_pDefAttackProgram!=NULL) &&
+											((g_pChar->m_pTargettedIce!=NULL) ||
+											 (g_pChar->m_pDefAttackProgram->m_nClass == PROGRAM_ATTACK_A)));
 	m_bmbButton[BUTTON_DECEIVE].EnableWindow((g_pChar->m_pTargettedIce!=NULL) &&
 											 (g_pChar->FindProgram(PROGRAM_DECEIVE)!=NULL));
 	m_bmbButton[BUTTON_VIEW_ICE].EnableWindow((g_pChar->m_pTargettedIce!=NULL) &&
@@ -917,6 +922,7 @@ void CMatrixView::UpdateControls()
 		m_bmbButton[BUTTON_RUN_PROGRAM		].EnableWindow(FALSE);
 		m_bmbButton[BUTTON_SET_DEF_PROGRAM	].EnableWindow(FALSE);
 		m_bmbButton[BUTTON_UNLOAD_PROGRAM	].EnableWindow(FALSE);
+		m_bmbButton[BUTTON_STOP_PROGRAM		].EnableWindow(FALSE);
 	}
 	else
 	{
@@ -924,8 +930,15 @@ void CMatrixView::UpdateControls()
 		m_bmbButton[BUTTON_RUN_PROGRAM		].EnableWindow(TRUE);
 		m_bmbButton[BUTTON_SET_DEF_PROGRAM	].EnableWindow((pProgram->m_nClass == PROGRAM_ATTACK) ||
 															(pProgram->m_nClass == PROGRAM_ATTACK_A) ||
-															(pProgram->m_nClass == PROGRAM_ATTACK_P));
+															(pProgram->m_nClass == PROGRAM_ATTACK_P) ||
+															(pProgram->m_nClass == PROGRAM_VIRUS));	// palparepa change
 		m_bmbButton[BUTTON_UNLOAD_PROGRAM	].EnableWindow(pProgram->m_nLoadedRating != 0);
+		m_bmbButton[BUTTON_STOP_PROGRAM		].EnableWindow((pProgram == g_pChar->m_pActiveArmor) ||
+														   (pProgram == g_pChar->m_pActiveShield) ||
+														   (pProgram == g_pChar->m_pActiveHide) ||
+														   (pProgram == g_pChar->m_pActiveScan) ||
+														   (pProgram == g_pChar->m_pActiveReflect) ||
+														   (pProgram == g_pChar->m_pActiveBoost));
 	}
 	m_bmbButton[BUTTON_LOAD_PROGRAM		].EnableWindow(TRUE); // Can always load a program
 	
@@ -1235,8 +1248,111 @@ void CMatrixView::OnUnloadProgram()
 
 	PlayGameSound(SOUND_UNLOADPROGRAM);
 
+	CString szTxt;
+	szTxt.Format("%s unloaded.", (LPCTSTR)pProgram->m_szName);
+	m_MessageView.AddMessage(szTxt, BLUE);
+
 	pProgram->m_nLoadedRating = 0;
 	DoRemoveProgram(pProgram);
+
+	// palparepa change: unloading takes a turn
+	DoEndPlayerTurn();
+}
+
+// palparepa change: "U" picks one of the actions of the current node
+void CMatrixView::OnUseNode()
+{
+	static const struct { int nButton; LPCTSTR szText; } aAction[] = {
+		{ BUTTON_GET_FILE,		"Get a file" },
+		{ BUTTON_EDIT_FILE,		"Edit a file" },
+		{ BUTTON_ERASE_FILE,	"Erase a file" },
+		{ BUTTON_USE_IO,		"Activate I/O" },
+		{ BUTTON_GET_MAP,		"Get an area map" },
+		{ BUTTON_CRASH,			"Crash the system" },
+		{ BUTTON_KILL_SHUTDOWN,	"Cancel a system shutdown" },
+		{ BUTTON_BACKDOOR,		"Create a backdoor" },
+		{ BUTTON_ENTER_PORTAL,	"Enter portal" },
+		{ BUTTON_KILL_ALARM,	"Cancel an alert" },
+		{ BUTTON_KILL_TRACE,	"Remove a completed trace" },
+	};
+	CMenu menu;
+	int nCount = 0;
+
+	menu.CreatePopupMenu();
+	for (int i = 0; i < (int)(sizeof(aAction)/sizeof(aAction[0])); i++)
+	{
+		CCustomButton &button = m_bmbButton[aAction[i].nButton];
+		if (!button.IsWindowVisible()) continue;
+
+		CString szText;
+		szText.Format("%d. %s", ++nCount, aAction[i].szText);
+		menu.AppendMenu(MF_STRING | (button.IsWindowEnabled() ? 0 : MF_GRAYED),
+						g_iButtonID[aAction[i].nButton], szText);
+	}
+
+	if (nCount == 0)
+	{
+		DeckerMessageBox("No actions available in this node.");
+		return;
+	}
+
+	CRect rc;
+	m_NodeView.GetWindowRect(&rc);
+	menu.TrackPopupMenu(TPM_LEFTALIGN, rc.left + rc.Width()/2 - 80, rc.top + rc.Height()/2 - 40, this);
+}
+
+// palparepa change: stop an active program without unloading it
+void CMatrixView::OnStopProgram()
+{
+	int nIndex;
+	CProgram *pProgram;
+
+	nIndex = m_SoftwareView.GetNextItem(-1,LVNI_ALL|LVNI_SELECTED);
+	if (nIndex==-1) return;
+	pProgram = (CProgram *)m_SoftwareView.GetItemData(nIndex);
+
+	if (pProgram == g_pChar->m_pActiveArmor)
+	{
+		g_pChar->m_pActiveArmor = NULL;
+	}
+	else if (pProgram == g_pChar->m_pActiveShield)
+	{
+		g_pChar->m_pActiveShield = NULL;
+		UpdateBar(BAR_SHIELD);
+	}
+	else if (pProgram == g_pChar->m_pActiveHide)
+	{
+		g_pChar->m_pActiveHide = NULL;
+	}
+	else if (pProgram == g_pChar->m_pActiveScan)
+	{
+		g_pChar->m_pActiveScan = NULL;
+	}
+	else if (pProgram == g_pChar->m_pActiveReflect)
+	{
+		g_pChar->m_pActiveReflect = NULL;
+	}
+	else if (pProgram == g_pChar->m_pActiveBoost)
+	{
+		g_pChar->m_pActiveBoost = NULL;
+	}
+	else return;
+
+	UpdateActiveBar();
+
+	PlayGameSound(SOUND_UNLOADPROGRAM);
+
+	CString szTxt;
+	szTxt.Format("%s stopped.", (LPCTSTR)pProgram->m_szName);
+	m_MessageView.AddMessage(szTxt, BLUE);
+
+	// Show the program as no longer active
+	if (pProgram != g_pChar->m_pDefAttackProgram)
+	{
+		m_SoftwareView.SetItem(nIndex, 0, LVIF_IMAGE, NULL, pProgram->m_nClass, 0, 0, 0);
+	}
+
+	UpdateControls();
 }
 
 void CMatrixView::OnGetFile()
@@ -2758,7 +2874,9 @@ void CMatrixView::DoRunProgram(CProgram *pProgram)
 			break;
 		}
 
-		OnViewIce();
+		// palparepa change: this can be turned off in the options
+		if (g_bViewIceAfterAnalysis)
+			OnViewIce();
 
 		break;
 
@@ -3138,6 +3256,7 @@ void CMatrixView::DoRunProgram(CProgram *pProgram)
 				m_MessageView.AddMessage("This is the area security node.", BLACK);
 				g_pChar->m_pCurrentNode->m_nSpecialImage = NSI_COP_SECURITY;
 				m_MapView.RedrawWindow();
+				UpdateNodeAccessButtons();
 				break;
 			}
 		}
@@ -4583,7 +4702,7 @@ BOOL CMatrixView::AttemptNodeAccess()
 		pIce = (CIce *)g_pChar->m_olCurrentIceList.GetNext(p);
 
 		// Is this a guardian
-		if (pIce->m_nType == ICE_GUARDIAN)
+		if ((pIce->m_nType == ICE_GUARDIAN) && (pIce->m_pHomeNode == pIce->m_pCurrentNode)) // palparepa change
 		{
 			// Always use guardian ice
 			pGuardIce = pIce;
@@ -4790,7 +4909,9 @@ void CMatrixView::UpdateNodeAccessButtons()
 		nShowPortal = SW_SHOW;
 		break;
 	case NT_COP:
-		if (g_pChar->m_pCurrentNode->m_nSubType == NST_COP_SECURITY)
+		// palparepa change: only once the node is known to be the security node
+		if ((g_pChar->m_pCurrentNode->m_nSubType == NST_COP_SECURITY) &&
+			(g_pChar->m_pCurrentNode->m_nSpecialImage == NSI_COP_SECURITY))
 		{
 			nShowSecurity = SW_SHOW;
 		}
@@ -4932,7 +5053,8 @@ void CMatrixView::OnQuickLoad()
 
 void CMatrixView::OnQuickSave()
 {
-	if (g_pChar->m_bIronMan)
+	// palparepa change: allowed before the first move
+	if ((g_pChar->m_bIronMan) && (g_pChar->m_nRunTime))
 	{
 		DeckerMessageBox("Ironmen don't need to save in the matrix.");
 		return;

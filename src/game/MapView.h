@@ -28,21 +28,18 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-class CMapView : public CScrollView  
+// LINUX: palparepa's changes - no scroll bars (drag the map, click a node to
+// center it) and a third, 3D zoom mode.
+class CNode;
+
+class CMapView : public CView
 {
 public:
 	CMapView();
 	virtual ~CMapView();
 	DECLARE_DYNCREATE(CMapView)
 
-// Attributes
-public:
-
-// Operations
-public:
-
 // Overrides
-	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CMapView)
 	protected:
 	virtual void OnDraw(CDC* pDC);      // overridden to draw this view
@@ -52,17 +49,29 @@ public:
 protected:
 	//{{AFX_MSG(CMapView)
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
+	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
+	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 
-	BOOL m_bUseBig;
+	int m_nZoomMode;		// 0 = small, 1 = large, 2 = 3D
 	int m_nGridSize;
-	CSize m_szBorderOffset;
+	int m_nSkew;			// 3D: horizontal shift per row
+	CPoint m_ptOrigin;		// client position of grid cell (0,0)
+	BOOL m_bDragging;
+	BOOL m_bDragged;
+	CPoint m_ptDrag;
 	CImageList m_ilNodesLarge;
 	CImageList m_ilNodesSmall;
+	CImageList m_ilNodes3D;
 	CImageList m_ilSpecialNodesLarge;
 	CImageList m_ilSpecialNodesSmall;
-	CSize m_sizeTotal;
+	CImageList m_ilSpecialNodes3D;
+	CImageList m_ilExits3D;
+
+	CPoint CellPos(int x, int y);
+	void CenterOn(CNode *pNode);
 
 public:
 	void RedoSize();

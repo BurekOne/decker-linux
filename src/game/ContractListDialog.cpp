@@ -56,6 +56,7 @@ void CContractListDialog::DoDataExchange(CDataExchange* pDX)
 	CDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(CContractListDialog)
 	DDX_Control(pDX, IDC_VC_VIEW, m_View);
+	DDX_Control(pDX, IDC_CONTRACT_LIST_ACCEPT, m_Accept);
 	DDX_Control(pDX, IDC_VC_CONTRACT_LIST, m_Contract_List);
 	//}}AFX_DATA_MAP
 }
@@ -64,6 +65,7 @@ void CContractListDialog::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CContractListDialog, CDialog)
 	//{{AFX_MSG_MAP(CContractListDialog)
 	ON_BN_CLICKED(IDC_VC_VIEW, OnVcView)
+	ON_BN_CLICKED(IDC_CONTRACT_LIST_ACCEPT, OnAccept)
 	ON_NOTIFY(NM_DBLCLK, IDC_VC_CONTRACT_LIST, OnDblclkVcContractList)
 	ON_NOTIFY(LVN_ITEMCHANGED, IDC_VC_CONTRACT_LIST, OnItemchangedVcContractList)
 	ON_WM_HELPINFO()
@@ -80,6 +82,7 @@ BOOL CContractListDialog::OnInitDialog()
 	CDialog::OnInitDialog();
 	
 	m_View.EnableWindow(FALSE);
+	m_Accept.EnableWindow(FALSE);
 
 	// Initialize the columns	
 	m_Contract_List.InsertColumn(0,"Type",		LVCFMT_LEFT,120);
@@ -147,6 +150,25 @@ void CContractListDialog::OnVcView()
 
 	if (dlgContract.DoModal()==IDOK)
 	{
+		AcceptContract(p);
+	}
+}
+
+// palparepa change: accept straight from the list
+void CContractListDialog::OnAccept()
+{
+	int nIndex = m_Contract_List.GetNextItem(-1,LVNI_ALL|LVNI_SELECTED);
+	if ((nIndex==-1) || (g_pChar->m_pCurrentContract!=NULL))
+	{
+		return;
+	}
+	AcceptContract(g_pChar->m_olContracts.FindIndex(nIndex));
+}
+
+void CContractListDialog::AcceptContract(POSITION p)
+{
+	CContract *pContract = (CContract *)g_pChar->m_olContracts.GetAt(p);
+	{
 		// User has accepted contract
 		g_pChar->m_pCurrentContract = pContract;
 
@@ -189,6 +211,7 @@ void CContractListDialog::OnItemchangedVcContractList(NMHDR* pNMHDR, LRESULT* pR
 	if (m_Contract_List.GetNextItem(-1,LVNI_ALL|LVNI_SELECTED)!=-1)
 	{
 		m_View.EnableWindow(TRUE);
+		m_Accept.EnableWindow(g_pChar->m_pCurrentContract==NULL);
 	}
 	
 	*pResult = 0;

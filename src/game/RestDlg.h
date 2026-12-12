@@ -72,6 +72,7 @@ protected:
 	afx_msg void OnHospHealAll();
 	virtual BOOL OnInitDialog();
 	afx_msg void OnWait();
+	afx_msg void OnWaitWeek();	// LINUX: palparepa change
 	afx_msg BOOL OnHelpInfo(HELPINFO* pHelpInfo);
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()

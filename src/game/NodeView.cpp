@@ -67,6 +67,9 @@ extern CCharacter *g_pChar;
 #define MISC_BYPASS	4
 
 #define NUM_MISC_IMAGES	5
+// LINUX: palparepa's changes - mirrored damage images and the bomb explosion
+#define MISC_DAMAGE_FLIPPED	5	// 3 images: mirrored H, V, both
+#define MISC_EXPLOSION		8
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -129,6 +132,13 @@ CNodeView::CNodeView()
 	m_ilMisc.Create(NODE_GRID_SIZE,NODE_GRID_SIZE,ILC_COLOR24|ILC_MASK,0,NUM_MISC_IMAGES * 2);
 	bmBitmap.LoadBitmap(IDB_IL_MISC);
 	m_ilMisc.Add(&bmBitmap,BLACK);
+	bmBitmap.DeleteObject();
+
+	m_ilMisc.AddFlipped(MISC_DAMAGE, TRUE, FALSE);
+	m_ilMisc.AddFlipped(MISC_DAMAGE, FALSE, TRUE);
+	m_ilMisc.AddFlipped(MISC_DAMAGE, TRUE, TRUE);
+	bmBitmap.LoadBitmap(IDB_EXPLOSION);
+	m_ilMisc.Add(&bmBitmap,RGB(255,0,255));
 	bmBitmap.DeleteObject();
 }
 
@@ -424,7 +434,9 @@ void CNodeView::EraseGrid(CPoint &ptLoc)
 
 void CNodeView::DrawDamage(CIce *pIce)
 {
-	DrawMisc(pIce, MISC_DAMAGE);
+	// palparepa change: vary the damage image a little
+	int nImage = Random(4);
+	DrawMisc(pIce, (nImage == 0) ? MISC_DAMAGE : (MISC_DAMAGE_FLIPPED + nImage - 1));
 }
 
 void CNodeView::DrawQuery(CIce *pIce)
@@ -440,6 +452,22 @@ void CNodeView::DrawAlert(CIce *pIce)
 void CNodeView::DrawBypass(CIce *pIce)
 {
 	DrawMisc(pIce, MISC_BYPASS);
+}
+
+// palparepa change: the bomb explodes and the player is hit at the same time.
+// The explosion stays until the bomb is removed from the node.
+void CNodeView::DrawExplosion(CIce *pBomb)
+{
+	CClientDC dc(this);
+
+	if (pBomb->m_pCurrentNode == g_pChar->m_pCurrentNode)
+	{
+		dc.BitBlt(pBomb->m_ptScreenLoc.x, pBomb->m_ptScreenLoc.y, NODE_GRID_SIZE, NODE_GRID_SIZE,
+				  &m_dcBackground, pBomb->m_ptScreenLoc.x, pBomb->m_ptScreenLoc.y, SRCCOPY);
+		m_ilMisc.DrawIndirect(&dc, MISC_EXPLOSION, pBomb->m_ptScreenLoc, CSize(NODE_GRID_SIZE,NODE_GRID_SIZE), CPoint(0,0), ILD_TRANSPARENT);
+	}
+
+	DrawDamage(NULL);
 }
 
 void CNodeView::DrawMisc(CIce *pIce, int nImage)

@@ -149,7 +149,8 @@ void COptionsDlg::OnOptionsQuit()
 
 void COptionsDlg::OnOptionsSave() 
 {
-	if ((g_pChar->m_bIronMan) && (g_pChar->m_bOnRun))
+	// palparepa change: allowed in the matrix before the first move
+	if ((g_pChar->m_bIronMan) && (g_pChar->m_bOnRun) && (g_pChar->m_nRunTime))
 	{
 		DeckerMessageBox("Ironmen don't need to save in the matrix.");
 		return;
@@ -169,7 +170,8 @@ void COptionsDlg::OnOK()
 
 void COptionsDlg::OnOptionsSaveas() 
 {
-	if ((g_pChar->m_bIronMan) && (g_pChar->m_bOnRun))
+	// palparepa change: allowed in the matrix before the first move
+	if ((g_pChar->m_bIronMan) && (g_pChar->m_bOnRun) && (g_pChar->m_nRunTime))
 	{
 		DeckerMessageBox("Ironmen don't need to save in the matrix.");
 		return;

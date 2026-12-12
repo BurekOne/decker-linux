@@ -1262,8 +1262,8 @@ BOOL CIce::DoAction(CMatrixView *pView)
 					pView->m_MessageView.AddMessage(szTxt, BLACK);
 
 					// Draw the damage
-					pView->m_NodeView.DrawDamage(this);
-					pView->m_NodeView.DrawDamage(NULL);
+					// palparepa change: explosion and damage together
+					pView->m_NodeView.DrawExplosion(this);
 
 					// Do damage to shield first
 					if (g_pChar->m_pActiveShield!=NULL)
