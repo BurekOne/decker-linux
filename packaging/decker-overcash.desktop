@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Decker
+GenericName=Cyberpunk Hacking RPG
+Comment=Break into corporate systems in the 22nd-century Matrix (Shawn Overcash's Decker)
+Exec=decker-overcash
+Icon=decker-overcash
+Terminal=false
+Categories=Game;RolePlaying;
+Keywords=cyberpunk;hacking;matrix;rpg;shadowrun;

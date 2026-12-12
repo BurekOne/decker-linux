@@ -7,10 +7,11 @@ static const RcControl ctl_IDD_INTRO[] = {
     {"Button", "New", 0, IDC_INTRO_NEW, 35, 70, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Static", nullptr, 129, IDC_STATIC, 7, 7, 105, 46, (WS_CHILD | WS_VISIBLE | SS_BITMAP), (0)},
     {"Button", "Load", 0, IDC_INTRO_LOAD, 35, 90, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
-    {"Button", "Exit", 0, IDCANCEL, 35, 110, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "Credits", 0, IDC_INTRO_CREDITS, 35, 110, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "Exit", 0, IDCANCEL, 35, 130, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Static", "Version x.x", 0, IDC_VERSION, 7, 57, 105, 8, (WS_CHILD | WS_VISIBLE | SS_RIGHT | WS_GROUP), (0)},
-    {"Static", "Press F1 at any time for help.", 0, IDC_STATIC, 7, 176, 105, 8, (WS_CHILD | WS_VISIBLE | SS_CENTER | WS_GROUP), (0)},
-    {"Static", "Decker comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it. See GPL.txt for details.", 0, IDC_STATIC, 7, 132, 105, 42, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
+    {"Static", "Press F1 at any time for help.", 0, IDC_STATIC, 7, 194, 105, 8, (WS_CHILD | WS_VISIBLE | SS_CENTER | WS_GROUP), (0)},
+    {"Static", "Decker comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it. See LICENSE for details.", 0, IDC_STATIC, 7, 152, 105, 42, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
 };
 static const RcControl ctl_IDD_NEW_CHAR[] = {
     {"Static", "Character Name:", 0, IDC_STATIC, 14, 15, 54, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
@@ -330,7 +331,7 @@ static const RcControl ctl_IDD_SOUND_EDIT[] = {
 };
 
 const RcDialog g_rcDialogs[] = {
-    {IDD_INTRO, 0, 0, 119, 191, (DS_MODALFRAME | WS_MINIMIZEBOX | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU), (WS_EX_APPWINDOW), "Decker", 8, "MS Sans Serif", ctl_IDD_INTRO, 7},
+    {IDD_INTRO, 0, 0, 119, 209, (DS_MODALFRAME | WS_MINIMIZEBOX | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU), (WS_EX_APPWINDOW), "Decker", 8, "MS Sans Serif", ctl_IDD_INTRO, 8},
     {IDD_NEW_CHAR, 0, 0, 196, 180, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "New Character", 8, "MS Sans Serif", ctl_IDD_NEW_CHAR, 17},
     {IDD_OPTIONS, 0, 0, 122, 162, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Options", 8, "MS Sans Serif", ctl_IDD_OPTIONS, 15},
     {IDD_CHAR_DATA, 0, 0, 294, 181, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Character Information", 8, "MS Sans Serif", ctl_IDD_CHAR_DATA, 43},

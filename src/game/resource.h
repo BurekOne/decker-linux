@@ -275,6 +275,7 @@
 #define IDC_ICE_ANALYSIS                1130
 #define IDC_STOP_PROGRAM                1131
 #define IDC_USE_NODE                    1132
+#define IDC_INTRO_CREDITS               1133
 #define IDC_CONTRACT_LIST_ACCEPT        1129
 
 // Next default values for new objects

@@ -1,6 +1,6 @@
 # Decker for Linux: native build of Decker 1.12 on a small MFC shim over SDL2.
 #
-#   make                      -> build/release/decker
+#   make                      -> build/release/decker-overcash
 #   make SAN=1                -> AddressSanitizer + UBSan build in build/san
 #   make run                  -> build and run from the source tree
 #   make rc                   -> regenerate src/mfc/rcdata.cpp from Decker.rc
@@ -19,7 +19,7 @@ OUT ?= build/release
 CXXFLAGS ?= -O2 -g
 endif
 
-APP_ID ?= decker
+APP_ID ?= decker-overcash
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 DATAROOTDIR ?= $(PREFIX)/share
@@ -67,13 +67,18 @@ install: $(BIN)
 	find $(DESTDIR)$(DATADIR) -type d -exec chmod 755 {} +
 	install -Dm644 packaging/$(APP_ID).desktop $(DESTDIR)$(DATAROOTDIR)/applications/$(APP_ID).desktop
 	install -Dm644 packaging/$(APP_ID).png $(DESTDIR)$(DATAROOTDIR)/icons/hicolor/32x32/apps/$(APP_ID).png
+	install -Dm644 packaging/$(APP_ID)-128.png $(DESTDIR)$(DATAROOTDIR)/icons/hicolor/128x128/apps/$(APP_ID).png
 	install -Dm644 LICENSE $(DESTDIR)$(DATAROOTDIR)/licenses/$(APP_ID)/LICENSE
+	install -Dm644 LICENSE.GPL-2 $(DESTDIR)$(DATAROOTDIR)/licenses/$(APP_ID)/LICENSE.GPL-2
+	install -Dm644 README.md $(DESTDIR)$(DATAROOTDIR)/doc/$(APP_ID)/README.md
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(APP_ID)
 	rm -rf $(DESTDIR)$(DATADIR)
 	rm -f $(DESTDIR)$(DATAROOTDIR)/applications/$(APP_ID).desktop
 	rm -f $(DESTDIR)$(DATAROOTDIR)/icons/hicolor/32x32/apps/$(APP_ID).png
+	rm -f $(DESTDIR)$(DATAROOTDIR)/icons/hicolor/128x128/apps/$(APP_ID).png
+	rm -rf $(DESTDIR)$(DATAROOTDIR)/licenses/$(APP_ID) $(DESTDIR)$(DATAROOTDIR)/doc/$(APP_ID)
 
 clean:
 	rm -rf build

@@ -73,7 +73,7 @@ IDR_MAINFRAME           ICON    DISCARDABLE     "res\\Decker.ico"
 // Dialog
 //
 
-IDD_INTRO DIALOGEX 0, 0, 119, 191
+IDD_INTRO DIALOGEX 0, 0, 119, 209
 STYLE DS_MODALFRAME | WS_MINIMIZEBOX | WS_POPUP | WS_VISIBLE | WS_CAPTION | 
     WS_SYSMENU
 EXSTYLE WS_EX_APPWINDOW
@@ -83,11 +83,12 @@ BEGIN
     PUSHBUTTON      "New",IDC_INTRO_NEW,35,70,50,14
     CONTROL         129,IDC_STATIC,"Static",SS_BITMAP,7,7,105,46
     PUSHBUTTON      "Load",IDC_INTRO_LOAD,35,90,50,14
-    PUSHBUTTON      "Exit",IDCANCEL,35,110,50,14
+    PUSHBUTTON      "Credits",IDC_INTRO_CREDITS,35,110,50,14
+    PUSHBUTTON      "Exit",IDCANCEL,35,130,50,14
     RTEXT           "Version x.x",IDC_VERSION,7,57,105,8
-    CTEXT           "Press F1 at any time for help.",IDC_STATIC,7,176,105,8
-    LTEXT           "Decker comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it. See GPL.txt for details.",
-                    IDC_STATIC,7,132,105,42
+    CTEXT           "Press F1 at any time for help.",IDC_STATIC,7,194,105,8
+    LTEXT           "Decker comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it. See LICENSE for details.",
+                    IDC_STATIC,7,152,105,42
 END
 
 IDD_NEW_CHAR DIALOG DISCARDABLE  0, 0, 196, 180

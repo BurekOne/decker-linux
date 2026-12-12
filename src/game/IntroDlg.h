@@ -59,6 +59,7 @@ protected:
 	afx_msg HCURSOR OnQueryDragIcon();
 	afx_msg void OnIntroLoad();
 	afx_msg void OnIntroNew();
+	afx_msg void OnIntroCredits();	// LINUX
 	virtual void OnCancel();
 	afx_msg BOOL OnHelpInfo(HELPINFO* pHelpInfo);
 	//}}AFX_MSG

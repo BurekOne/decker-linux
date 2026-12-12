@@ -61,6 +61,7 @@ BEGIN_MESSAGE_MAP(CIntroDlg, CDialog)
 	ON_WM_QUERYDRAGICON()
 	ON_BN_CLICKED(IDC_INTRO_LOAD, OnIntroLoad)
 	ON_BN_CLICKED(IDC_INTRO_NEW, OnIntroNew)
+	ON_BN_CLICKED(IDC_INTRO_CREDITS, OnIntroCredits)
 	ON_WM_HELPINFO()
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
@@ -123,6 +124,27 @@ void CIntroDlg::OnIntroLoad()
 
 		CDialog::OnOK();
 	}
+}
+
+// LINUX: credits for the original game and for the fixes in this port
+void CIntroDlg::OnIntroCredits()
+{
+	AfxMessageBox(
+		"Decker, a cyberpunk hacking RPG\n"
+		"Game design, art and programming: Shawn Overcash (2001)\n"
+		"Sound effects: Aaron Smith\n"
+		"Original site: http://www.caro.net/dsi/decker/ (archived)\n"
+		"Source code: https://sourceforge.net/projects/decker/\n"
+		"\n"
+		"Bug fixes, gameplay changes, 3D map sprites and HTML help:\n"
+		"palparepa, from Web Decker (2018)\n"
+		"https://palparepa.github.io/decker/\n"
+		"https://github.com/palparepa\n"
+		"\n"
+		"Linux port: https://github.com/BurekOne/decker-linux\n"
+		"\n"
+		"Free software under the GNU General Public License.",
+		MB_OK | MB_ICONINFORMATION);
 }
 
 void CIntroDlg::OnIntroNew() 
