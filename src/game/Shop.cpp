@@ -252,6 +252,7 @@ void CShop::OnShopPurchase()
 			iRefund = GetHardwarePrice(pItem->m_nSubType,g_pChar->m_nHardware[pItem->m_nSubType]) / 2;
 			szTmp.Format("Hardware purchased. You sold your old hardware for %dcr.", iRefund);
 			g_pChar->m_nCredits += iRefund;
+			DeckerMessageBox(szTmp); // palparepa fix: the message was never shown
 		}
 		else
 		{

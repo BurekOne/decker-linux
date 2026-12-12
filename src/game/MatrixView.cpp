@@ -984,7 +984,9 @@ void CMatrixView::DoMove(int nDir)
 	{
 		pIce = (CIce *)g_pChar->m_olCurrentIceList.GetNext(p);
 		
-		if ((pIce->m_nType == ICE_GATEWAY) && (pIce->m_nSubType == nDir))
+		// palparepa change: a gateway only blocks in its home node
+		if ((pIce->m_nType == ICE_GATEWAY) && (pIce->m_nSubType == nDir) &&
+			(pIce->m_pHomeNode == pIce->m_pCurrentNode))
 		{
 			// There is a gateway. See if it has been deceived.
 			if (!pIce->m_bBypassed)
@@ -1021,6 +1023,24 @@ void CMatrixView::DoMove(int nDir)
 			}
 		}
 	}
+
+	DoLeaveNode();
+
+	PlayGameSound(SOUND_MOVE);
+
+	// Choose a location for the character in the new node and move him there
+	DoEnterNode(g_pChar->m_pCurrentNode->m_pAdjNode[nDir], OppDir(nDir));
+
+	// End the turn
+	DoEndPlayerTurn();
+}
+
+// LINUX: taken out of DoMove() so entering a portal does the same (palparepa
+// fix: a hostile ICE in a silenced portal node raised an alarm later)
+void CMatrixView::DoLeaveNode()
+{
+	CIce *pIce;
+	POSITION p;
 
 	// Cancel any file transfer in progress (but not programs)
 	if (g_pChar->m_pTransferFile != NULL)
@@ -1074,14 +1094,6 @@ void CMatrixView::DoMove(int nDir)
 			// All others stay the same
 		}
 	}
-
-	PlayGameSound(SOUND_MOVE);
-
-	// Choose a location for the character in the new node and move him there
-	DoEnterNode(g_pChar->m_pCurrentNode->m_pAdjNode[nDir], OppDir(nDir));
-
-	// End the turn
-	DoEndPlayerTurn();
 }
 
 void CMatrixView::OnMapZoom()
@@ -1651,6 +1663,7 @@ void CMatrixView::OnEnterPortal()
 	// Attempt node access
 	if (AttemptNodeAccess())
 	{
+		DoLeaveNode();
 		PlayGameSound(SOUND_ENTERPORTAL);
 
 		// Find the current area in the list
@@ -3111,7 +3124,7 @@ void CMatrixView::DoRunProgram(CProgram *pProgram)
 				break;
 			}
 		}
-		else if (g_pChar->m_pCurrentNode->m_nType == NT_IO)
+		else if (g_pChar->m_pCurrentNode->m_nType == NT_COP) // palparepa fix: this tested NT_IO
 		{
 			// Play the program sound effect
 			PlayGameSound(pProgram->m_nSound);
@@ -3580,11 +3593,16 @@ void CMatrixView::DoEndPlayerTurn()
 	{
 		POSITION posOriginal = g_pChar->m_posScanFile;
 
-		// Increment the amount scanned (Rating * 5mp per turn)
-		g_pChar->m_nCurrentScanMP += (5 * g_pChar->m_pActiveScan->m_nLoadedRating);
-
 		// Make sure the current file is still ok, and if not, get the next legal scan file
 		pFile = (CDSFile *)g_pChar->m_pCurrentNode->m_olFileList.GetAt(g_pChar->m_posScanFile);
+
+		// palparepa fix: if the file being processed is gone, its progress
+		// must not carry over to the next file
+		if (!pFile->IsValidForScanEval(g_pChar->m_pActiveScan->m_nClass))
+		{
+			g_pChar->m_nCurrentScanMP = 0;
+		}
+
 		while (!pFile->IsValidForScanEval(g_pChar->m_pActiveScan->m_nClass))
 		{
 			g_pChar->m_pCurrentNode->m_olFileList.GetNext(g_pChar->m_posScanFile);
@@ -3619,6 +3637,9 @@ void CMatrixView::DoEndPlayerTurn()
 		}
 		else
 		{
+			// Increment the amount scanned (Rating * 5mp per turn)
+			g_pChar->m_nCurrentScanMP += (5 * g_pChar->m_pActiveScan->m_nLoadedRating);
+
 			// Check to see if the file is scanned
 			if (pFile->m_nSize <= g_pChar->m_nCurrentScanMP)
 			{
@@ -3798,19 +3819,19 @@ void CMatrixView::DoEndPlayerTurn()
 		pIce = (CIce *)m_olTmp.RemoveHead();
 
 		// Add it to the list
-		// If this ICE has queried, add it to the head of the list
-		if (pIce->HasQueried())
+		// palparepa fix: this sorted the weakest ICE first, and a querying ICE
+		// could lose its place at the head. ICE that have queried come first,
+		// then by sensor rating, strongest first.
 		{
-			p = NULL;
-		}
-		else
-		{
+			int nKey = pIce->HasQueried() ? INT_MAX : pIce->GetEffectiveRating(RATING_SENSORS, FALSE);
+
 			p = g_pChar->m_pSystem->m_olIceList.GetTailPosition();
 			while (p!=NULL)
 			{
 				pIce2 = (CIce *)g_pChar->m_pSystem->m_olIceList.GetAt(p);
 
-				if (pIce->GetEffectiveRating(RATING_SENSORS, FALSE) >= pIce2->GetEffectiveRating(RATING_SENSORS, FALSE))
+				int nKey2 = pIce2->HasQueried() ? INT_MAX : pIce2->GetEffectiveRating(RATING_SENSORS, FALSE);
+				if (nKey2 >= nKey)
 				{
 					break;
 				}

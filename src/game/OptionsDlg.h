@@ -40,6 +40,8 @@ public:
 	enum { IDD = IDD_OPTIONS };
 	BOOL	m_tooltips;
 	BOOL	m_sound;
+	BOOL	m_hard;
+	BOOL	m_viewice;
 	//}}AFX_DATA
 
 
@@ -64,7 +66,13 @@ protected:
 	afx_msg void OnOptionsQuickLoad();
 	afx_msg void OnOptionsTooltips();
 	afx_msg void OnOptionsSound();
+	afx_msg void OnOptionsHard();
+	afx_msg void OnOptionsViewIce();
+	afx_msg void OnOptionsVolDown();
+	afx_msg void OnOptionsVolUp();
+	virtual BOOL OnInitDialog();
 	//}}AFX_MSG
+	void UpdateVolume();
 	DECLARE_MESSAGE_MAP()
 };
 

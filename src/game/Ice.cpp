@@ -498,6 +498,18 @@ CIce::CIce()
 	m_nAnalyzed = 0;
 	m_bWasAccessed = FALSE;
 	m_nLastDir = DIR_NONE;
+	// palparepa fix: m_bSkippedLastTurn was never initialised, so some ICE
+	// skipped their very first turn. The rest are set for safety.
+	m_bSkippedLastTurn = FALSE;
+	m_nType = 0;
+	m_nRating = 0;
+	m_nImage = 0;
+	m_nState = 0;
+	m_pHomeNode = NULL;
+	m_pFile = NULL;
+	m_pCurrentNode = NULL;
+	m_pTargetNode = NULL;
+	m_ptNodeLoc = CPoint(0, 0);
 }
 
 CIce::~CIce()
@@ -1684,7 +1696,7 @@ BOOL CIce::DoQuery(CMatrixView *pView)
 			// Change the state
 			if ((pIce->m_nType == ICE_GATEWAY) || (pIce->m_nType == ICE_GUARDIAN) || (pIce->m_nType == ICE_TAPEWORM))
 			{
-				m_nState = STATE_GUARDING;
+				pIce->m_nState = STATE_GUARDING; // palparepa fix: this changed our own state
 			}
 			else
 			{

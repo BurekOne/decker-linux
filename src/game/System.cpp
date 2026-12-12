@@ -132,13 +132,38 @@ void CSystem::Generate(int nCorporation, int nSystemSize, DWORD dwFlags)
 	// New way
 	nAreaSize = ((nSystemSize-1)%4) + nAreaCount;
 
+	// palparepa fix: decide beforehand which areas hold the quest I/O nodes,
+	// so they are part of the map when it is laid out
+	int nQuestIO[64] = {0};
+	switch (g_pChar->m_pCurrentContract->m_nType)
+	{
+	case CONT_DEACTIVATE_IO:
+	case CONT_ACTIVATE_IO:
+	case CONT_SABOTAGE_IO:
+		for (nTarget = 0; nTarget < g_pChar->m_pCurrentContract->m_nNumTargets; nTarget++)
+		{
+			nQuestIO[Random(nAreaCount)]++;
+		}
+		break;
+	}
+
 	nAreaNumber = 0;
 	while (nAreaCount--)
 	{
-		// Create an area
-		pArea = new CArea(this);
-
-		pArea->GenerateArea(nAreaSize++,nAreaNumber++, nNodeNumber);
+		// Create an area. If the map traps itself, start the area again.
+		int nFirstNode = nNodeNumber;
+		for (;;)
+		{
+			pArea = new CArea(this);
+			if (pArea->GenerateArea(nAreaSize, nAreaNumber, nNodeNumber, nQuestIO[nAreaNumber]))
+			{
+				break;
+			}
+			delete pArea;
+			nNodeNumber = nFirstNode;
+		}
+		nAreaSize++;
+		nAreaNumber++;
 
 		m_olAreaList.AddTail(pArea);
 
@@ -213,48 +238,7 @@ void CSystem::Generate(int nCorporation, int nSystemSize, DWORD dwFlags)
 	case CONT_DEACTIVATE_IO:
 	case CONT_ACTIVATE_IO:
 	case CONT_SABOTAGE_IO:
-		for (nTarget = 0; nTarget < g_pChar->m_pCurrentContract->m_nNumTargets; nTarget++)
-		{
-			// Select a random area
-			i = Random(m_olAreaList.GetCount());
-			p = m_olAreaList.FindIndex(i);
-			pArea = (CArea *)m_olAreaList.GetAt(p);
-
-			// Create a list of IO nodes
-			p = pArea->m_olNodeList.GetHeadPosition();
-			while (p!=NULL)
-			{
-				pNode = (CNode *)pArea->m_olNodeList.GetNext(p);
-				if ((pNode->m_nType == NT_IO) &&
-					(pNode->m_nSubType == NST_IO_USELESS))
-				{
-					// Add the node to the list
-					olNodeList.AddTail(pNode);
-				}
-			}
-			// If no nodes left, we have a problem
-			if (olNodeList.IsEmpty())
-			{
-				// Create one
-				int nNodeNumber = pArea->m_olNodeList.GetCount();
-				pNode = pArea->AddNode(pArea->m_pAreaSPU, NT_IO, nNodeNumber);
-				//FSO 5-28-02 Bug fix
-				m_olNodeList.AddTail(pNode);
-				// FSO 5-31-04
-				pNode->GenerateName();
-			}
-			else
-			{
-				// Choose a random node
-				i = Random(olNodeList.GetCount());
-				p = olNodeList.FindIndex(i);
-				pNode = (CNode *)olNodeList.GetAt(p);
-				olNodeList.RemoveAll();
-			}
-
-			// Set the quest flag for this node
-			pNode->m_nSubType = NST_IO_QUEST_NODE;
-		}
+		// palparepa fix: the quest I/O nodes were created with the areas
 		break;
 
 	// CPU Quests

@@ -1207,6 +1207,7 @@ HBRUSH GetSysColorBrush(int);
 COLORREF GetSysColor(int);
 BOOL PlaySound(LPCTSTR sound, HMODULE mod, DWORD flags);
 BOOL sndPlaySound(LPCTSTR sound, UINT flags);
+MMRESULT waveOutSetVolume(HWAVEOUT dev, DWORD volume);
 DWORD GetPrivateProfileString(LPCTSTR sect, LPCTSTR key, LPCTSTR def, LPTSTR out, DWORD n, LPCTSTR file);
 UINT GetPrivateProfileInt(LPCTSTR sect, LPCTSTR key, int def, LPCTSTR file);
 BOOL WritePrivateProfileString(LPCTSTR sect, LPCTSTR key, LPCTSTR val, LPCTSTR file);

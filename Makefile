@@ -51,8 +51,10 @@ $(OUT)/obj/%.o: src/%.cpp
 
 -include $(DEP)
 
-rc:
+src/mfc/rcdata.cpp: src/game/Decker.rc src/game/resource.h tools/rc2cpp.py
 	python3 tools/rc2cpp.py src/game/Decker.rc src/mfc/rcdata.cpp
+
+rc: src/mfc/rcdata.cpp
 
 run: $(BIN)
 	DECKER_DATADIR=$(CURDIR)/data $(BIN)

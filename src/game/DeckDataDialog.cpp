@@ -776,6 +776,15 @@ void CDeckDataDialog::OnDeckSound()
 	}
 }
 
+static BOOL IsDefaultProgram(CProgram *pProgram)
+{
+	return ((pProgram == g_pChar->m_pDefAttackProgram) ||
+			(pProgram == g_pChar->m_pDefArmorProgram) ||
+			(pProgram == g_pChar->m_pDefShieldProgram) ||
+			(pProgram == g_pChar->m_pDefHideProgram) ||
+			(pProgram == g_pChar->m_pDefReflectProgram));
+}
+
 static int CALLBACK SortFunc(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 {
 	CProgram *pProgram1;
@@ -794,10 +803,13 @@ static int CALLBACK SortFunc(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 		return pProgram1->m_nRating - pProgram2->m_nRating;
 	case 3:	// Size
 		return pProgram1->GetSize() - pProgram2->GetSize();
-	case 4:	// Load
-		return pProgram1->m_nLoadedRating - pProgram2->m_nLoadedRating;
+	case 4:	// Load (in the matrix: Loaded)
+		// palparepa fix: "Load" sorted by the loaded rating, "Default" by load-by-default
+		if (g_pChar->m_bOnRun)
+			return (pProgram2->m_nLoadedRating ? 1 : 0) - (pProgram1->m_nLoadedRating ? 1 : 0);
+		return (pProgram2->m_bLoadByDefault ? 1 : 0) - (pProgram1->m_bLoadByDefault ? 1 : 0);
 	case 5:	// Default
-		return pProgram1->m_bLoadByDefault - pProgram2->m_bLoadByDefault;
+		return (IsDefaultProgram(pProgram2) ? 1 : 0) - (IsDefaultProgram(pProgram1) ? 1 : 0);
 	}
 
 	return 0;

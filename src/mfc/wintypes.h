@@ -45,6 +45,8 @@ typedef LONG HRESULT;
 typedef WORD ATOM;
 typedef DWORD LCID;
 typedef uintptr_t DWORD_PTR;
+typedef UINT MMRESULT;
+typedef void *HWAVEOUT;
 typedef int *LPINT;
 
 #ifndef TRUE

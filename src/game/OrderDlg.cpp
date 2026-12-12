@@ -100,9 +100,11 @@ void COrderDlg::FillInClassList()
 	if (m_type == IT_SOFTWARE)
 	{
 		// Program
+		// palparepa fix: the client program can't be ordered (it is the last class)
 		for (i=0; i<NUM_PROGRAMS; i++)
 		{
-			m_Class.AddString(GetProgramClassName(i));
+			if (i != PROGRAM_CLIENT)
+				m_Class.AddString(GetProgramClassName(i));
 		}
 	}
 	else if (m_type == IT_CHIP)

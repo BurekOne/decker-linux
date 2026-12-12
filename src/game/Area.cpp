@@ -49,6 +49,7 @@ CArea::CArea(CSystem *pParentSystem)
 	m_pAreaPortalOut = NULL;
 	m_pIceIONode = NULL;
 	m_pHighSpeedIONode = NULL;
+	m_bAddFailed = FALSE;
 }
 
 CArea::~CArea()
@@ -63,7 +64,7 @@ CArea::~CArea()
 	}
 }
 
-void CArea::GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber)
+BOOL CArea::GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber, int nQuestIO)
 {
 	int nNodes;
 	CNode *pNode;
@@ -112,11 +113,19 @@ void CArea::GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber)
 	}
 	
 	// Add I/O (1 .. 1+2*Size)
-	nNodes = 1+Random2(2,nAreaSize+1);
+	// palparepa fix: a contract's quest I/O nodes used to be added after the map
+	// was laid out, which could give negative coordinates and misaligned
+	// gateways. They are now some of the area's regular I/O nodes.
+	nNodes = max(1+Random2(2,nAreaSize+1), nQuestIO);
 
 	while (nNodes--)
 	{
 		pNode = AddNode(m_pAreaSPU, NT_IO, nNodeNumber);
+		if (nQuestIO > 0)
+		{
+			pNode->m_nSubType = NST_IO_QUEST_NODE;
+			nQuestIO--;
+		}
 
 		// Add a coprocessor every fourth node
 		nBasicNodes++;
@@ -189,6 +198,13 @@ void CArea::GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber)
 
 	// Add the portal out
 	m_pAreaPortalOut = AddNode(m_pAreaSPU, NT_PORTAL_OUT, nNodeNumber);
+
+	// palparepa fix: the map can trap itself so a node has nowhere to go.
+	// The caller then generates the area again.
+	if (m_bAddFailed)
+	{
+		return FALSE;
+	}
 
 	//-------------------------------
 	// Divide the area into clusters
@@ -308,6 +324,8 @@ void CArea::GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber)
 	
 	m_nSizeX = (iMaxX + iAdjustX)+1;
 	m_nSizeY = (iMaxY + iAdjustY)+1;
+
+	return TRUE;
 }
 
 
@@ -343,8 +361,8 @@ CNode *CArea::AddNode(CNode *pParentNode, int nNodeType, int &nNodeNumber)
 
 	if (!bDone)
 	{
-		//NOTE: This should not be possible
-		DeckerMessageBox("Error - Could not add node");
+		// palparepa fix: this does happen; GenerateArea() reports it and is retried
+		m_bAddFailed = TRUE;
 	}
 
 	return pNewNode;

@@ -37,7 +37,10 @@ public:
 	CArea(CSystem *pParentSystem);
 	virtual ~CArea();
 
-	void GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber);
+	// LINUX: returns FALSE when the map trapped itself (palparepa fix); nQuestIO
+	// quest I/O nodes are created with the map instead of being added later.
+	BOOL GenerateArea(int nAreaSize, int nAreaNumber, int &nNodeNumber, int nQuestIO = 0);
+	BOOL m_bAddFailed;
 	CNode *AddNode(CNode *pParentNode, int nNodeType, int &nNodeNumber);
 	BOOL AddNodeDir(CNode *pParentNode, CNode *pNewNode, int nDir, int &nNodeNumber);
 	CNode *FindNode(CPoint &ptLoc);

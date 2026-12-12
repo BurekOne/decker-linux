@@ -261,6 +261,15 @@
 #define IDC_RELOCATE                    32776
 #define IDC_DECRYPT                     32777
 
+// LINUX: controls added for palparepa's changes
+#define IDC_OPTIONS_HARD                1123
+#define IDC_OPTIONS_VIEWICE             1124
+#define IDC_OPTIONS_VOL_DOWN            1125
+#define IDC_OPTIONS_VOL_UP              1126
+#define IDC_OPTIONS_VOLUME              1127
+#define IDC_REST_WEEK                   1128
+#define IDC_CONTRACT_LIST_ACCEPT        1129
+
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED

@@ -27,6 +27,7 @@
 #include "Global.h"
 #include "NewCharDlg.h"
 #include "DeckerSound.h"
+#include "Settings.h"  // LINUX: palparepa options
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -47,6 +48,8 @@ COptionsDlg::COptionsDlg(CWnd* pParent /*=NULL*/)
 	//{{AFX_DATA_INIT(COptionsDlg)
 	m_tooltips = g_pChar->m_bTooltips;
 	m_sound = g_bSound;
+	m_hard = g_bHardDifficulty;
+	m_viewice = g_bViewIceAfterAnalysis;
 	//}}AFX_DATA_INIT
 }
 
@@ -57,6 +60,8 @@ void COptionsDlg::DoDataExchange(CDataExchange* pDX)
 	//{{AFX_DATA_MAP(COptionsDlg)
 	DDX_Check(pDX, IDC_OPTIONS_TOOLTIPS, m_tooltips);
 	DDX_Check(pDX, IDC_OPTIONS_SOUND, m_sound);
+	DDX_Check(pDX, IDC_OPTIONS_HARD, m_hard);
+	DDX_Check(pDX, IDC_OPTIONS_VIEWICE, m_viewice);
 	//}}AFX_DATA_MAP
 }
 
@@ -71,6 +76,10 @@ BEGIN_MESSAGE_MAP(COptionsDlg, CDialog)
 	ON_BN_CLICKED(IDC_OPTIONS_QUICK_LOAD, OnOptionsQuickLoad)
 	ON_BN_CLICKED(IDC_OPTIONS_TOOLTIPS, OnOptionsTooltips)
 	ON_BN_CLICKED(IDC_OPTIONS_SOUND, OnOptionsSound)
+	ON_BN_CLICKED(IDC_OPTIONS_HARD, OnOptionsHard)
+	ON_BN_CLICKED(IDC_OPTIONS_VIEWICE, OnOptionsViewIce)
+	ON_BN_CLICKED(IDC_OPTIONS_VOL_DOWN, OnOptionsVolDown)
+	ON_BN_CLICKED(IDC_OPTIONS_VOL_UP, OnOptionsVolUp)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -209,4 +218,59 @@ void COptionsDlg::OnOptionsSound()
 	UpdateData(TRUE);
 
 	g_bSound = m_sound;
+	SaveSettings();
+}
+
+// palparepa's changes: Hard difficulty, View ICE after analysis, volume control
+
+BOOL COptionsDlg::OnInitDialog()
+{
+	CDialog::OnInitDialog();
+
+	// Difficulty can't be changed during a run (it applies to new systems)
+	GetDlgItem(IDC_OPTIONS_HARD)->EnableWindow(!g_pChar->m_bOnRun);
+	UpdateVolume();
+
+	return TRUE;
+}
+
+void COptionsDlg::OnOptionsHard()
+{
+	UpdateData(TRUE);
+	g_bHardDifficulty = m_hard;
+	SaveSettings();
+	if (m_hard)
+	{
+		DeckerMessageBox("Hard difficulty fixes a bug in the original game that caused fewer ICE to be created. It applies to newly generated systems.");
+	}
+}
+
+void COptionsDlg::OnOptionsViewIce()
+{
+	UpdateData(TRUE);
+	g_bViewIceAfterAnalysis = m_viewice;
+	SaveSettings();
+}
+
+void COptionsDlg::UpdateVolume()
+{
+	CString szTmp;
+	szTmp.Format("%d%%", g_nSoundVolume);
+	SetDlgItemText(IDC_OPTIONS_VOLUME, szTmp);
+	ApplySoundVolume();
+	SaveSettings();
+}
+
+void COptionsDlg::OnOptionsVolDown()
+{
+	g_nSoundVolume = max(0, g_nSoundVolume - 10);
+	UpdateVolume();
+	PlayGameSound(SOUND_PROGRAMLOADED);
+}
+
+void COptionsDlg::OnOptionsVolUp()
+{
+	g_nSoundVolume = min(100, g_nSoundVolume + 10);
+	UpdateVolume();
+	PlayGameSound(SOUND_PROGRAMLOADED);
 }

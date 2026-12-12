@@ -32,15 +32,21 @@ static const RcControl ctl_IDD_NEW_CHAR[] = {
     {"Button", "Character Information", 0, IDC_STATIC, 7, 7, 182, 102, (WS_CHILD | WS_VISIBLE | BS_GROUPBOX), (0)},
 };
 static const RcControl ctl_IDD_OPTIONS[] = {
-    {"Button", "Continue", 0, IDCANCEL, 36, 98, 50, 14, (WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP), (0)},
+    {"Button", "Continue", 0, IDCANCEL, 36, 141, 50, 14, (WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "Quick Load", 0, IDC_OPTIONS_QUICK_LOAD, 7, 7, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "Load Game", 0, IDC_OPTIONS_LOAD, 65, 7, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "Quick Save", 0, IDC_OPTIONS_SAVE, 7, 25, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "Save As...", 0, IDC_OPTIONS_SAVEAS, 65, 25, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "New Game", 0, IDC_OPTIONS_NEW, 7, 45, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
     {"Button", "Quit", 0, IDC_OPTIONS_QUIT, 65, 45, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
-    {"Button", "Tooltips", 0, IDC_OPTIONS_TOOLTIPS, 40, 67, 41, 10, (WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP), (0)},
-    {"Button", "Sound Effects", 0, IDC_OPTIONS_SOUND, 40, 80, 61, 10, (WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP), (0)},
+    {"Button", "Tooltips", 0, IDC_OPTIONS_TOOLTIPS, 20, 67, 41, 10, (WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP), (0)},
+    {"Button", "Sound Effects", 0, IDC_OPTIONS_SOUND, 20, 80, 61, 10, (WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP), (0)},
+    {"Button", "Hard Difficulty", 0, IDC_OPTIONS_HARD, 20, 93, 90, 10, (WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP), (0)},
+    {"Button", "View ICE after Analysis", 0, IDC_OPTIONS_VIEWICE, 20, 106, 98, 10, (WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP), (0)},
+    {"Static", "Volume:", 0, IDC_STATIC, 20, 123, 30, 8, (WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP), (0)},
+    {"Button", "-", 0, IDC_OPTIONS_VOL_DOWN, 52, 121, 14, 12, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
+    {"Static", "100%", 0, IDC_OPTIONS_VOLUME, 67, 123, 24, 8, (WS_CHILD | WS_VISIBLE | SS_CENTER | WS_GROUP), (0)},
+    {"Button", "+", 0, IDC_OPTIONS_VOL_UP, 92, 121, 14, 12, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
 };
 static const RcControl ctl_IDD_CHAR_DATA[] = {
     {"Button", "View Deck", 0, IDC_CHAR_VIEW_DECK, 91, 160, 50, 14, (WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP), (0)},
@@ -322,7 +328,7 @@ static const RcControl ctl_IDD_SOUND_EDIT[] = {
 const RcDialog g_rcDialogs[] = {
     {IDD_INTRO, 0, 0, 119, 191, (DS_MODALFRAME | WS_MINIMIZEBOX | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU), (WS_EX_APPWINDOW), "Decker", 8, "MS Sans Serif", ctl_IDD_INTRO, 7},
     {IDD_NEW_CHAR, 0, 0, 196, 180, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "New Character", 8, "MS Sans Serif", ctl_IDD_NEW_CHAR, 17},
-    {IDD_OPTIONS, 0, 0, 122, 119, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Options", 8, "MS Sans Serif", ctl_IDD_OPTIONS, 9},
+    {IDD_OPTIONS, 0, 0, 122, 162, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Options", 8, "MS Sans Serif", ctl_IDD_OPTIONS, 15},
     {IDD_CHAR_DATA, 0, 0, 294, 181, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Character Information", 8, "MS Sans Serif", ctl_IDD_CHAR_DATA, 43},
     {IDD_DECK_DATA, 0, 0, 379, 279, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Cyberdeck Configuration", 8, "MS Sans Serif", ctl_IDD_DECK_DATA, 35},
     {IDD_CONTRACT_LIST, 0, 0, 324, 143, (DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU), (0), "Available Contracts", 8, "MS Sans Serif", ctl_IDD_CONTRACT_LIST, 3},

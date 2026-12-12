@@ -149,6 +149,7 @@ protected:
 public:
 	void Initialize();
 	void DoMove(int nDir);
+	void DoLeaveNode();	// LINUX
 	void UpdateControls();
 	BOOL DoRunProgramVsIce(CProgram *pProgram, CIce *pIce);
 	void DoSetAlert(CIce *pIce, int nAlertLevel);

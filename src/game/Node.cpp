@@ -26,6 +26,7 @@
 #include "Character.h"
 #include "Ice.h"
 #include "Global.h"
+#include "Settings.h"  // LINUX: palparepa options
 #include "System.h"
 #include "Contract.h"
 #include "DSFile.h"
@@ -566,7 +567,9 @@ void CNode::GenerateICE()
 		nNumIce = 1;
 	}
 	//FSO 3-29-04 Fixing bug that missed case 5
-	else if ((nRoll == 2) || (nRoll = 3))
+	// palparepa: this read "nRoll = 3", so 3 ICE never spawned. Fixed only on Hard
+	// difficulty, since it changes the game balance.
+	else if ((nRoll == 2) || (nRoll == 3) || !g_bHardDifficulty)
 	{
 		nNumIce = 2;
 	}

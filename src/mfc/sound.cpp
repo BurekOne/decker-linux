@@ -54,3 +54,11 @@ BOOL PlaySound(LPCTSTR sound, HMODULE, DWORD flags) {
 }
 
 BOOL sndPlaySound(LPCTSTR sound, UINT flags) { return PlaySound(sound, nullptr, flags | SND_FILENAME); }
+
+// Low word: left channel, high word: right; 0xFFFF is full volume.
+MMRESULT waveOutSetVolume(HWAVEOUT, DWORD volume) {
+    int left = volume & 0xFFFF, right = volume >> 16;
+    int level = (left + right) / 2 * MIX_MAX_VOLUME / 0xFFFF;
+    if (g_audio) Mix_Volume(-1, level);
+    return 0;
+}

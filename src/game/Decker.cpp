@@ -28,6 +28,7 @@
 #include "Ice.h"
 #include "DeckerSound.h"
 #include "DeckerGraphics.h"
+#include "Settings.h"  // LINUX: palparepa options
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -121,6 +122,9 @@ BOOL CDeckerApp::InitInstance()
 
 	// Load sounds
 	LoadSounds(szDirectory);
+
+	// LINUX: options added by palparepa's remake (difficulty, volume, ...)
+	LoadSettings();
 
 	// Create the character
 	g_pChar = new CCharacter;

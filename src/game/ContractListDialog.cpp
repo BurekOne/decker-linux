@@ -165,7 +165,8 @@ void CContractListDialog::OnVcView()
 		{
 			// Add the program to run
 			CProgram *pProgram = new CProgram();
-			pProgram->GetInitValues(PROGRAM_CLIENT, (pContract->m_nCorporation+4)/5);
+			// palparepa fix: off by one, the client program had rating 0 for Generic Genetics
+			pProgram->GetInitValues(PROGRAM_CLIENT, (pContract->m_nCorporation+5)/5);
 
 			g_pChar->m_olSoftware.AddTail(pProgram);
 		}
