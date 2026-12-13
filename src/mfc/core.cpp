@@ -188,14 +188,15 @@ CString DataDir() {
     if (g_dataDir.IsEmpty()) {
         std::string d = Env("DECKER_DATADIR", "");
         if (d.empty()) {
-            // Next to the binary (development tree), then the install dir.
+            // Next to the binary (development tree), then ../share/decker beside the
+            // installed binary, then the compiled-in install dir.
             char exe[4096];
             ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
             if (n > 0) {
                 exe[n] = 0;
                 std::string dir(exe);
                 dir = dir.substr(0, dir.rfind('/'));
-                for (const char *rel : {"/data", "/../data", "/../../data"})
+                for (const char *rel : {"/data", "/../data", "/../../data", "/../share/" SHIM_APP_ID})
                     if (IsDir(dir + rel + "/DefaultGraphics")) { d = dir + rel; break; }
             }
             if (d.empty()) d = SHIM_DATADIR;
