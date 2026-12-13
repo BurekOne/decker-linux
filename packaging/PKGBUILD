@@ -11,8 +11,8 @@
 # AUR's decker / decker-bin, a different program of the same name.
 
 pkgname=decker-linux
-pkgver=1.12.1
-pkgrel=2
+pkgver=1.12.2
+pkgrel=1
 pkgdesc="Shawn Overcash's cyberpunk hacking RPG Decker, native port with palparepa's fixes and changes"
 url='https://github.com/BurekOne/decker-linux'
 arch=('x86_64' 'aarch64')
