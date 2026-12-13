@@ -22,7 +22,7 @@ makedepends=('python')
 conflicts=('decker' 'decker-overcash')
 replaces=('decker-overcash')
 source=("decker-linux-$pkgver.tar.gz::https://github.com/BurekOne/decker-linux/releases/download/v$pkgver/decker-linux-$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('ac1b0ceb30dd2704b777bcbcde90ef169e7aff2909e303c93a1b9f11497727ad')
 
 build() {
     cd "decker-linux-$pkgver"
