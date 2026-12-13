@@ -1,3 +1,4 @@
+#include <cmath>
 // Windows, message dispatch, the virtual desktop and the event loop.
 #include "mfc.h"
 #include "rcdata.h"
@@ -935,6 +936,35 @@ static void DrawTooltip() {
     shim_DrawText(g_desktop, r, f, x + 3, y + 1, g_tipText, g_tipText.GetLength(), RGB(0, 0, 0));
 }
 
+// The game draws an 800x600 desktop. Scaled by a whole number it is copied with
+// nearest-neighbour and stays pixel-sharp. Scaled by a fraction (a maximised
+// window, say 1.17x), nearest-neighbour doubles some pixel columns and not
+// others, which smears the text; so it is first enlarged by the next whole
+// number with nearest-neighbour, then shrunk to fit with smoothing. Every pixel
+// then comes out the same width, with at most a one-pixel soft edge.
+static SDL_Texture *g_bigTexture;
+static int g_bigFactor;
+
+static SDL_Texture *PresentTexture() {
+    int ow = 0, oh = 0;
+    if (getenv("DECKER_NEAREST") || SDL_GetRendererOutputSize(g_renderer, &ow, &oh) != 0) return g_texture;
+    double scale = std::min((double)ow / g_deskW, (double)oh / g_deskH);
+    int k = (int)std::ceil(scale - 1e-6);
+    if (scale <= 1.0 || std::fabs(scale - k) < 1e-6) return g_texture; // whole number: already sharp
+    if (k != g_bigFactor) {
+        if (g_bigTexture) SDL_DestroyTexture(g_bigTexture);
+        g_bigTexture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, g_deskW * k, g_deskH * k);
+        g_bigFactor = g_bigTexture ? k : 0;
+        if (!g_bigTexture) return g_texture;
+        SDL_SetTextureScaleMode(g_bigTexture, SDL_ScaleModeLinear);
+    }
+    SDL_SetTextureScaleMode(g_texture, SDL_ScaleModeNearest);
+    if (SDL_SetRenderTarget(g_renderer, g_bigTexture) != 0) return g_texture;
+    SDL_RenderCopy(g_renderer, g_texture, nullptr, nullptr);
+    SDL_SetRenderTarget(g_renderer, nullptr);
+    return g_bigTexture;
+}
+
 void shim::Present() {
     if (!g_desktop) return;
     ShimApp::Paint();
@@ -949,7 +979,7 @@ void shim::Present() {
     SDL_UpdateTexture(g_texture, nullptr, g_desktop->pixels, g_desktop->pitch);
     SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
     SDL_RenderClear(g_renderer);
-    SDL_RenderCopy(g_renderer, g_texture, nullptr, nullptr);
+    SDL_RenderCopy(g_renderer, PresentTexture(), nullptr, nullptr);
     SDL_RenderPresent(g_renderer);
     g_presentPending = false;
     g_lastPresent = SDL_GetTicks();
