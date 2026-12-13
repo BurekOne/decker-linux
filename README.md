@@ -48,8 +48,8 @@ Linux.
   in View ICE; "U" for a menu of the node's actions; a Stop program button,
   and unloading takes a turn; guardians and gateways only guard their home
   node; Ironman saves before the first move in the Matrix.
-- Saves are the original `.dsg` format, kept in `~/.local/share/decker-overcash/saves`.
-  Settings go to `~/.config/decker-overcash`.
+- Saves are the original `.dsg` format, kept in `~/.local/share/decker-linux/saves`.
+  Settings go to `~/.config/decker-linux`.
 - F1 opens the help (palparepa's HTML version of the original help) in your browser.
 
 ## Install
@@ -57,10 +57,10 @@ Linux.
 From the AUR:
 
 ```bash
-yay -S decker-overcash
+yay -S decker-linux
 ```
 
-Then start **Decker** from your menu, or run `decker-overcash`.
+Then start **Decker** from your menu, or run `decker-linux`.
 
 ## Build from source
 

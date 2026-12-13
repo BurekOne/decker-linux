@@ -51,7 +51,7 @@ sub('<p>Decker wasn\'t perfect (neither is this version, most likely), and had a
 sub('<p>Because a recreation isn\'t complete without extra stuff.</p>',
     '<p>palparepa\'s changes to the original game, all included in this port:</p>')
 sub('<li>New Save System, with slots. Can also export/import to files, fully compatible with the original game.</li>',
-    '<li>Saves: games are kept in ~/.local/share/decker-overcash/saves and stay compatible with the original game\'s .dsg files. (palparepa\'s remake has save slots instead.)</li>')
+    '<li>Saves: games are kept in ~/.local/share/decker-linux/saves and stay compatible with the original game\'s .dsg files. (palparepa\'s remake has save slots instead.)</li>')
 
 # Credits: name the port's contributors under the original ones
 sub('<p>Sound Effects - Aaron Smith</p>',

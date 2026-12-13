@@ -1,6 +1,6 @@
 # Decker for Linux: native build of Decker 1.12 on a small MFC shim over SDL2.
 #
-#   make                      -> build/release/decker-overcash
+#   make                      -> build/release/decker-linux
 #   make SAN=1                -> AddressSanitizer + UBSan build in build/san
 #   make run                  -> build and run from the source tree
 #   make rc                   -> regenerate src/mfc/rcdata.cpp from Decker.rc
@@ -19,7 +19,7 @@ OUT ?= build/release
 CXXFLAGS ?= -O2 -g
 endif
 
-APP_ID ?= decker-overcash
+APP_ID ?= decker-linux
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 DATAROOTDIR ?= $(PREFIX)/share
@@ -45,7 +45,7 @@ all: $(BIN)
 $(BIN): $(OBJ)
 	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-$(OUT)/obj/%.o: src/%.cpp
+$(OUT)/obj/%.o: src/%.cpp Makefile
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
